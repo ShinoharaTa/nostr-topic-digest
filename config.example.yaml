@@ -1,0 +1,44 @@
+# 設定の形を示す例。実際の設定は config.yaml に置く(コミットしない)。
+# 値は docs/design.md の仮置き。話題(topics)の中身は書き方の例で、まだ決まっていない。
+
+sources:
+  jp:
+    relays:
+      - wss://relay-jp.shino3.net
+      - wss://yabu.me
+      - wss://r.kojira.io
+      - wss://relay-jp.nostr.wirednet.jp
+      - wss://nrelay-jp.c-stellar.net
+    authors: all            # all / follows_of:<npub>
+    backfill_days: 7
+
+analyzer:
+  command: ["agy", "--input-format", "stream-json", "--output-format", "json"]
+  bucket_minutes: 30
+  delay_minutes: 10         # 区間の終わりから解析までの待ち
+  max_calls_per_5h: 12
+  max_tokens_per_day: 2000000
+  raw_retention_days: 90
+
+topics:
+  - id: example
+    name: 話題の名前
+    description: どういう投稿を拾いたいかを文章で書く
+    include: []             # 手がかりになる語(なくてもよい)
+    exclude: []
+
+digests:
+  - slug: example-weekly
+    title: まとめの題
+    topics: [example]
+    window: 7d
+    template: plain
+    visibility: private     # private / unlisted / public
+    post:
+      schedule: "0 21 * * 0"
+      relays: jp
+
+summaries:
+  - id: morning
+    schedule: "0 7 * * *"
+    window: 9h

@@ -1,0 +1,28 @@
+{
+  "name": "nostr-topic-digest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nostr の投稿を話題ごとに束ね、話題に当たる投稿と人の一覧、時間幅の要約を出す Bot",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  }
+}
