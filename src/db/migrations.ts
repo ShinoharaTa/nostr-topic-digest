@@ -189,4 +189,32 @@ CREATE TABLE usage_log (
 CREATE INDEX usage_log_called_at ON usage_log (called_at);
 `;
 
-export const MIGRATIONS: readonly string[] = [V1];
+/**
+ * 版 2: coverage は「欠けている範囲」ではなく「取れている範囲」を持つ。
+ * 差分取得では取れた範囲が前回の続きにつながるので、取れている側を持つほうが正確に重ねられる。
+ * 欠けている部分は、区間から取れている範囲を引いて求める。
+ */
+const V2 = `
+ALTER TABLE coverage RENAME COLUMN missing_from TO covered_from;
+ALTER TABLE coverage RENAME COLUMN missing_until TO covered_until;
+`;
+
+/**
+ * 版 3: links の種類に repost を足す(kind 6 / 16 がリポストした投稿の ID)。
+ * SQLite は CHECK を書き換えられないので、表を作り直して中身を写す。
+ */
+const V3 = `
+CREATE TABLE links_v3 (
+  event_id TEXT NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+  type     TEXT NOT NULL
+           CHECK (type IN ('root', 'reply', 'quote', 'repost', 'mention', 'url', 'hashtag')),
+  target   TEXT NOT NULL,
+  PRIMARY KEY (event_id, type, target)
+) STRICT, WITHOUT ROWID;
+INSERT INTO links_v3 (event_id, type, target) SELECT event_id, type, target FROM links;
+DROP TABLE links;
+ALTER TABLE links_v3 RENAME TO links;
+CREATE INDEX links_type_target ON links (type, target);
+`;
+
+export const MIGRATIONS: readonly string[] = [V1, V2, V3];

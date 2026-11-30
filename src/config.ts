@@ -1,0 +1,150 @@
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
+
+export interface SourceConfig {
+  /** リレーの URL(wss:// か ws://)。 */
+  readonly relays: readonly string[];
+}
+
+/** 興味のある話題の定義(design.md 8 章の topics)。 */
+export interface TopicConfig {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  /** 手がかりになる語。 */
+  readonly include: readonly string[];
+  /** この語を含む投稿は拾わない。 */
+  readonly exclude: readonly string[];
+}
+
+/** 設定ファイルのうち、いま使っている部分。 */
+export interface Config {
+  readonly sources: Readonly<Record<string, SourceConfig>>;
+  /** 区間の長さ(秒)。analyzer.bucket_minutes から。 */
+  readonly bucketSeconds: number;
+  readonly topics: readonly TopicConfig[];
+}
+
+export class ConfigError extends Error {}
+
+const DEFAULT_BUCKET_MINUTES = 30;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseSource(name: string, raw: unknown): SourceConfig {
+  if (!isRecord(raw)) {
+    throw new ConfigError(`sources.${name} は項目の集まりで書く`);
+  }
+  const relays = raw.relays;
+  if (!Array.isArray(relays) || relays.length === 0) {
+    throw new ConfigError(`sources.${name}.relays にリレーを 1 本以上書く`);
+  }
+  const seen = new Set<string>();
+  for (const url of relays) {
+    if (typeof url !== "string" || !/^wss?:\/\/\S+$/.test(url)) {
+      throw new ConfigError(
+        `sources.${name}.relays の ${JSON.stringify(url)} は wss:// か ws:// で始まる URL にする`,
+      );
+    }
+    if (seen.has(url)) {
+      throw new ConfigError(`sources.${name}.relays に ${url} が重複している`);
+    }
+    seen.add(url);
+  }
+  const authors = raw.authors ?? "all";
+  if (authors !== "all") {
+    throw new ConfigError(
+      `sources.${name}.authors は all だけに対応している(${JSON.stringify(authors)} は未対応)`,
+    );
+  }
+  return { relays: relays as string[] };
+}
+
+function parseTerms(where: string, raw: unknown): string[] {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw) || raw.some((term) => typeof term !== "string" || term.trim() === "")) {
+    throw new ConfigError(`${where} は空でない文字列の並びで書く`);
+  }
+  return (raw as string[]).map((term) => term.trim());
+}
+
+function parseTopics(raw: unknown): TopicConfig[] {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) {
+    throw new ConfigError("topics は話題の並びで書く");
+  }
+  const topics: TopicConfig[] = [];
+  for (const [index, topic] of raw.entries()) {
+    const where = `topics の ${index + 1} 個目`;
+    if (!isRecord(topic)) {
+      throw new ConfigError(`${where} は項目の集まりで書く`);
+    }
+    const { id, name } = topic;
+    if (typeof id !== "string" || !/^[a-z0-9][a-z0-9_-]*$/.test(id)) {
+      throw new ConfigError(`${where} の id は英小文字・数字・ハイフン・下線で書く`);
+    }
+    if (topics.some((other) => other.id === id)) {
+      throw new ConfigError(`topics に id ${id} が重複している`);
+    }
+    if (typeof name !== "string" || name.trim() === "") {
+      throw new ConfigError(`topics.${id}.name に話題の名前を書く`);
+    }
+    const description = topic.description ?? "";
+    if (typeof description !== "string") {
+      throw new ConfigError(`topics.${id}.description は文字列で書く`);
+    }
+    topics.push({
+      id,
+      name: name.trim(),
+      description,
+      include: parseTerms(`topics.${id}.include`, topic.include),
+      exclude: parseTerms(`topics.${id}.exclude`, topic.exclude),
+    });
+  }
+  return topics;
+}
+
+/** 設定ファイルの中身(YAML)を読み、使う部分を検査して返す。 */
+export function parseConfig(text: string): Config {
+  let raw: unknown;
+  try {
+    raw = parse(text);
+  } catch (error) {
+    throw new ConfigError(`設定ファイルを YAML として読めない: ${(error as Error).message}`);
+  }
+  if (!isRecord(raw)) {
+    throw new ConfigError("設定ファイルの一番上は項目の集まりで書く");
+  }
+  if (!isRecord(raw.sources) || Object.keys(raw.sources).length === 0) {
+    throw new ConfigError("sources に収集元を 1 つ以上書く");
+  }
+  const sources: Record<string, SourceConfig> = {};
+  for (const [name, source] of Object.entries(raw.sources)) {
+    sources[name] = parseSource(name, source);
+  }
+
+  const analyzer = raw.analyzer ?? {};
+  if (!isRecord(analyzer)) {
+    throw new ConfigError("analyzer は項目の集まりで書く");
+  }
+  const bucketMinutes = analyzer.bucket_minutes ?? DEFAULT_BUCKET_MINUTES;
+  if (typeof bucketMinutes !== "number" || !Number.isInteger(bucketMinutes) || bucketMinutes < 1) {
+    throw new ConfigError("analyzer.bucket_minutes は 1 以上の整数にする");
+  }
+
+  return { sources, bucketSeconds: bucketMinutes * 60, topics: parseTopics(raw.topics) };
+}
+
+export function loadConfig(path: string): Config {
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    throw new ConfigError(
+      `設定ファイル ${path} を読めない(config.example.yaml を config.yaml に写して使う)`,
+    );
+  }
+  return parseConfig(text);
+}

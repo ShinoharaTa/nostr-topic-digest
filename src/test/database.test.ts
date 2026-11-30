@@ -40,6 +40,64 @@ describe("openDatabase", () => {
     second.close();
   });
 
+  it("版 1 のデータベースを開くと、中身を残したまま coverage の列名が変わる", () => {
+    const path = join(dir, "v1.sqlite");
+    const old = openDatabase(path, MIGRATIONS.slice(0, 1));
+    old
+      .prepare("INSERT INTO relay_state (relay_url, updated_at) VALUES ('wss://a.example', 1)")
+      .run();
+    old
+      .prepare(
+        `INSERT INTO coverage (bucket_start, relay_url, status, missing_from, missing_until, updated_at)
+         VALUES (1800, 'wss://a.example', 'partial', 1800, 2400, 1)`,
+      )
+      .run();
+    old.close();
+
+    const db = openDatabase(path);
+    expect(schemaVersion(db)).toBe(MIGRATIONS.length);
+    expect(db.prepare("SELECT status, covered_from, covered_until FROM coverage").all()).toEqual([
+      { status: "partial", covered_from: 1800, covered_until: 2400 },
+    ]);
+    db.close();
+  });
+
+  it("版 2 のデータベースを開くと、links の中身を残したまま repost が入れられるようになる", () => {
+    const path = join(dir, "v2.sqlite");
+    const id = "a".repeat(64);
+    const old = openDatabase(path, MIGRATIONS.slice(0, 2));
+    old
+      .prepare(
+        `INSERT INTO events (id, pubkey, created_at, kind, content, tags, received_at)
+         VALUES (?, ?, 1, 6, '', '[]', 1)`,
+      )
+      .run(id, "b".repeat(64));
+    old.prepare("INSERT INTO links (event_id, type, target) VALUES (?, 'hashtag', 'x')").run(id);
+    expect(() =>
+      old.prepare("INSERT INTO links (event_id, type, target) VALUES (?, 'repost', ?)").run(id, id),
+    ).toThrow(/CHECK/);
+    old.close();
+
+    const db = openDatabase(path);
+    expect(schemaVersion(db)).toBe(MIGRATIONS.length);
+    db.prepare("INSERT INTO links (event_id, type, target) VALUES (?, 'repost', ?)").run(id, id);
+    expect(db.prepare("SELECT type, target FROM links ORDER BY type").all()).toEqual([
+      { type: "hashtag", target: "x" },
+      { type: "repost", target: id },
+    ]);
+    // 作り直しても、索引と、イベントを消したときに一緒に消える動きが残っている。
+    expect(
+      db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'links'")
+        .pluck()
+        .all(),
+    ).toContain("links_type_target");
+    db.prepare("DELETE FROM events WHERE id = ?").run(id);
+    expect(db.prepare("SELECT count(*) FROM links").pluck().get()).toBe(0);
+    expect(db.pragma("foreign_key_check")).toEqual([]);
+    db.close();
+  });
+
   it("コードより新しい版のデータベースは開かない", () => {
     const path = join(dir, "c.sqlite");
     const db = openDatabase(path);

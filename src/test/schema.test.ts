@@ -88,7 +88,7 @@ function count(table: string): number {
   return db.prepare(`SELECT count(*) FROM ${table}`).pluck().get() as number;
 }
 
-describe("スキーマ(版 1)", () => {
+describe("スキーマ", () => {
   it("設計の 7 章にある 15 テーブルだけができる", () => {
     const tables = db
       .prepare(
@@ -195,7 +195,7 @@ describe("coverage", () => {
   it("区間 × リレーで 1 行。状態は complete / partial / missing だけ", () => {
     addRelay(RELAY_A);
     const put = db.prepare(
-      `INSERT INTO coverage (bucket_start, relay_url, status, missing_from, missing_until, updated_at)
+      `INSERT INTO coverage (bucket_start, relay_url, status, covered_from, covered_until, updated_at)
        VALUES (?, ?, ?, ?, ?, ?)`,
     );
     put.run(BUCKET, RELAY_A, "partial", BUCKET, BUCKET + 1200, BUCKET + 1800);
@@ -214,15 +214,15 @@ describe("coverage", () => {
 });
 
 describe("links", () => {
-  it("種類は 6 つだけ。同じつながりは 1 行にまとまる", () => {
+  it("種類は 7 つだけ。同じつながりは 1 行にまとまる", () => {
     addEvent(hex(1));
     const put = db.prepare("INSERT INTO links (event_id, type, target) VALUES (?, ?, ?)");
-    for (const type of ["root", "reply", "quote", "mention", "url", "hashtag"]) {
+    for (const type of ["root", "reply", "quote", "repost", "mention", "url", "hashtag"]) {
       put.run(hex(1), type, "x");
     }
     expect(() => put.run(hex(1), "url", "x")).toThrow(/UNIQUE|PRIMARY KEY/);
     expect(() => put.run(hex(1), "like", "x")).toThrow(/CHECK/);
-    expect(count("links")).toBe(6);
+    expect(count("links")).toBe(7);
   });
 
   it("手元にない投稿を指す root を持てる", () => {

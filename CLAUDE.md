@@ -30,7 +30,12 @@ Nostr の投稿を集めて話題ごとに束ね、興味のある話題に当�
 
 - `tools/measure-flow.mjs`: 日本語圏リレー 5 本の直近 24 時間の kind 1 を数える(読み取りのみ。`node tools/measure-flow.mjs`)。design.md 3.4 節の数字はこれで取った。
 - `src/db/`: 手元の SQLite。`migrations.ts` がスキーマ(design.md 7 章の 15 テーブル)、`database.ts` が開く処理と移行。コミット済みの移行は書き換えず、末尾に足す。
-- `src/test/`: テスト(vitest)。
+- `src/collect/`: 収集。`collect.ts` が 1 回分の取得(前回の続きか、指定した範囲)、`relay-client.ts` が読み取り専用の接続(REQ と CLOSE しか送らない)、`coverage.ts` が区間 × リレーの取得状況。
+- `src/preprocess/`: 前処理(LLM を使わない)。`links.ts` が返信・引用・リポスト・言及・URL・ハッシュタグの抜き出し、`preprocess.ts` がそれを links に入れる処理。
+- `src/topics/`: 規則だけの話題判定(agy が使えるまでのつなぎ)。`rule-match.ts` が手がかりの語と返信・引用のつながりで選ぶ処理、`topic-report.ts` が集計。結果は保存しない(topic_posts には書かない)。
+- `src/cli/`: コンソールのコマンド。`collect.ts` が収集、`topic.ts` が話題の集計。
+- `src/config.ts`: 設定ファイルの読み込み(いま読むのは `sources`、`analyzer.bucket_minutes`、`topics` だけ)。
+- `src/test/`: テスト(vitest)。`helpers/fake-relay.ts` がローカルの偽リレー。
 - [docs/nips.md](docs/nips.md): 本文を読んだ NIP と、使う部分の書き出し。
 - [docs/stage0-agy.md](docs/stage0-agy.md): 段階 0(agy の実機確認)の手順と確認用のコマンド。公式ドキュメントと設計の食い違いもここにある。
 
@@ -40,6 +45,9 @@ Nostr の投稿を集めて話題ごとに束ね、興味のある話題に当�
 - `npm run typecheck`: 型検査。
 - `npm run lint`: biome の検査(対象は `src/` と直下の JSON)。`npm run format` で整形を当てる。
 - `npm run build`: `dist/` に出す。
+- `npm run collect -- --minutes 10`: リレーから前回の続き(初回は直近 10 分)を読み取り、`data/digest.sqlite` に保存して結果を表示する。`config.yaml` が要る。オプションは `npm run collect -- --help`。
+- `npm run collect -- --from "2026-11-29 08:00" --until "2026-11-30 16:00" --limit 500 --max-pages 100`: 指定した範囲を読み取る(前回の位置は動かさない)。
+- `npm run topic -- --from "2026-11-29 08:00" --until "2026-11-30 16:00"`: 保存済みの投稿のうち、設定の `topics` に当たるものを規則で数えて表示する(リレーには取りに行かない)。`--list` で当たった投稿を並べる。
 
 ## 最初の指示
 
