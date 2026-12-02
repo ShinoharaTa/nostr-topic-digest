@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { ConfigError, loadConfig } from "../config.js";
+import { allRelays, ConfigError, loadConfig } from "../config.js";
 import { openDatabase } from "../db/database.js";
+import { applyDeletions } from "../preprocess/deletions.js";
 import { preprocessRange } from "../preprocess/preprocess.js";
 import { buildTopicReport } from "../topics/topic-report.js";
 import { rangeFromArgs, UsageError } from "./args.js";
@@ -67,6 +68,7 @@ function main(): number {
   const db = openDatabase(values.db);
   try {
     // つながり(返信・引用・ハッシュタグ)をまだ抜き出していない投稿があれば、ここで抜き出す。
+    applyDeletions(db, allRelays(config), Math.floor(Date.now() / 1000));
     preprocessRange(db, range);
     const report = buildTopicReport(db, topic, range, config.bucketSeconds);
     console.log(renderTopicReport(report, { list: values.list }));

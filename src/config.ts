@@ -317,6 +317,11 @@ function parseDigests(raw: unknown, topics: readonly TopicConfig[]): DigestConfi
   return digests;
 }
 
+/** 設定の sources に書いたリレーを、重なりなく並べる(消去依頼の宛先と比べるのに使う)。 */
+export function allRelays(config: Config): string[] {
+  return [...new Set(Object.values(config.sources).flatMap((source) => source.relays))];
+}
+
 /** 設定ファイルの中身(YAML)を読み、使う部分を検査して返す。 */
 export function parseConfig(text: string): Config {
   let raw: unknown;

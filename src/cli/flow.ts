@@ -1,11 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
-import { ConfigError, loadConfig } from "../config.js";
+import { allRelays, ConfigError, loadConfig } from "../config.js";
 import { openDatabase } from "../db/database.js";
 import { buildFlow, type FlowData, type FlowInput, FlowInputError } from "../flow/build.js";
 import { flowInputFromDb } from "../flow/from-db.js";
 import { renderFlowPage } from "../flow/page.js";
+import { applyDeletions, describeDeletions } from "../preprocess/deletions.js";
 import { TemplateError } from "../template/render.js";
 import { UsageError } from "./args.js";
 
@@ -81,6 +82,10 @@ function main(): number {
     template = values.template ?? digest.template;
     const db = openDatabase(values.db);
     try {
+      // 消された投稿と、有効期限の過ぎた投稿を載せないよう、書き出す前に削除の反映をする。
+      console.log(
+        describeDeletions(applyDeletions(db, allRelays(config), Math.floor(Date.now() / 1000))),
+      );
       data = buildFlow(
         flowInputFromDb({
           db,

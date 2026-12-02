@@ -4,9 +4,10 @@ import { parseArgs } from "node:util";
 import { analyzeBucket } from "../analyze/analyze.js";
 import { syncTopics } from "../analyze/topics.js";
 import { bucketsOverlapping } from "../collect/coverage.js";
-import { ConfigError, loadConfig } from "../config.js";
+import { allRelays, ConfigError, loadConfig } from "../config.js";
 import { openDatabase } from "../db/database.js";
 import { ruleJudgeCommand } from "../judge/command.js";
+import { applyDeletions, describeDeletions } from "../preprocess/deletions.js";
 import { describeResult } from "./analyze-report.js";
 import { integerAtLeast, rangeFromArgs, UsageError } from "./args.js";
 import { formatTime } from "./collect-report.js";
@@ -82,6 +83,9 @@ async function main(): Promise<number> {
     console.log(`レシート: ${receiptsDir}`);
     console.log("");
 
+    // 消された投稿を判定役に渡さないよう、先に削除の反映をする。
+    console.log(describeDeletions(applyDeletions(db, allRelays(config), now)));
+    console.log("");
     const topicVersions = syncTopics(db, config.topics, now);
     const tally = { committed: 0, rejected: 0, failed: 0, skipped: 0 };
     for (const bucket of buckets) {

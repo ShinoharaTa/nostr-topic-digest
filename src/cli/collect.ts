@@ -2,8 +2,9 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { collectOnce, SINCE_OVERLAP_SECONDS } from "../collect/collect.js";
-import { ConfigError, loadConfig } from "../config.js";
+import { allRelays, ConfigError, loadConfig } from "../config.js";
 import { openDatabase } from "../db/database.js";
+import { applyDeletions, describeDeletions } from "../preprocess/deletions.js";
 import { integerAtLeast, rangeFromArgs, UsageError } from "./args.js";
 import { formatTime, renderCollectReport } from "./collect-report.js";
 
@@ -89,6 +90,11 @@ async function main(): Promise<number> {
       ...(range === undefined ? {} : { range }),
     });
     console.log(renderCollectReport(db, reports, config.bucketSeconds));
+    // 届いた削除依頼・消去依頼と、過ぎた有効期限を反映する(design.md 10 章)。
+    console.log("");
+    console.log(
+      describeDeletions(applyDeletions(db, allRelays(config), Math.floor(Date.now() / 1000))),
+    );
     return reports.every((report) => report.outcome === "failed") ? 1 : 0;
   } finally {
     db.close();

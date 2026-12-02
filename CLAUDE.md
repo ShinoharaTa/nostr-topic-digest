@@ -31,7 +31,7 @@ Nostr の投稿を集めて話題ごとに束ね、興味のある話題に当�
 - `tools/measure-flow.mjs`: 日本語圏リレー 5 本の直近 24 時間の kind 1 を数える(読み取りのみ。`node tools/measure-flow.mjs`)。design.md 3.4 節の数字はこれで取った。
 - `src/db/`: 手元の SQLite。`migrations.ts` がスキーマ(design.md 7 章の 15 テーブル)、`database.ts` が開く処理と移行。コミット済みの移行は書き換えず、末尾に足す。
 - `src/collect/`: 収集。`collect.ts` が 1 回分の取得(前回の続きか、指定した範囲)、`profiles.ts` がまとめに載る人のプロフィール(kind 0)の取得、`relay-client.ts` が読み取り専用の接続(REQ と CLOSE しか送らない)、`coverage.ts` が区間 × リレーの取得状況。
-- `src/preprocess/`: 前処理(LLM を使わない)。`links.ts` が返信・引用・リポスト・言及・URL・ハッシュタグの抜き出し、`preprocess.ts` がそれを links に入れる処理。
+- `src/preprocess/`: 前処理(LLM を使わない)。`links.ts` が返信・引用・リポスト・言及・URL・ハッシュタグの抜き出し、`preprocess.ts` がそれを links に入れる処理、`deletions.ts` が削除依頼(NIP-09)・消去依頼(NIP-62)・有効期限(NIP-40)の反映(収集・解析・書き出し・話題の集計の前に毎回行う)。
 - `src/analyze/`: 30 分区間の判定。`prepare.ts` が入力の組み立て、`contract.ts` が判定役との契約(入力と出力の形、検証)、`judge.ts` が判定役の起動、`commit.ts` が確定とレシート、`analyze.ts` が 1 区間分の流れ(やり直しを含む)。
 - `schemas/bucket-v3.json`: 判定役の出力の JSON Schema(契約の版 3。話題の中のレーンを含む)。変えるときは版を上げる。
 - `src/judge/`: 規則だけの偽の判定役(`rule.ts`)と、それをコマンドとして動かす入口(`rule-judge.ts`)。意味は見ない。テストと、agy が使えるまでのつなぎ用。
