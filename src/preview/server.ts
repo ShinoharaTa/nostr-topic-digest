@@ -9,8 +9,15 @@
 import { createReadStream } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { BlockList, isIPv4, isIPv6 } from "node:net";
 import { extname, join, resolve, sep } from "node:path";
+import {
+  type IpRule,
+  type IpRuleError,
+  ipAllowed,
+  LOOPBACK_RULES,
+  parseIpRule,
+} from "../pages/ip.js";
+import { SITE_HEADERS } from "../site/site.js";
 
 export class PreviewError extends Error {}
 
@@ -27,16 +34,9 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   ".webp": "image/webp",
 };
 
-const SECURITY_HEADERS: Readonly<Record<string, string>> = {
-  "Content-Security-Policy": "default-src 'none'; img-src https: http:; style-src 'unsafe-inline'",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  "X-Frame-Options": "DENY",
-  "X-Robots-Tag": "noindex, nofollow",
-  "Cache-Control": "no-store",
-};
+const SECURITY_HEADERS = SITE_HEADERS;
 
-/** IPv4 を IPv6 の形で書いたもの(::ffff:10.0.0.1)は、IPv4 に直す。 */
+/** IPv4 を IPv6 の形で書いたもの(::ffff:10.0.0.1)は、IPv4 に直す(記録に出すため)。 */
 export function normalizeAddress(address: string): string {
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
   return mapped?.[1] ?? address;
@@ -46,43 +46,22 @@ export function normalizeAddress(address: string): string {
  * 許可する IP アドレスの一覧を作る。書き方は「10.1.111.5」「100.64.0.0/10」「fd7a::/48」。
  * allowLoopback が true なら、この Mac 自身(127.0.0.0/8 と ::1)も許可する。
  */
-export function parseAllowList(rules: readonly string[], allowLoopback = true): BlockList {
-  const list = new BlockList();
-  if (allowLoopback) {
-    list.addSubnet("127.0.0.0", 8, "ipv4");
-    list.addAddress("::1", "ipv6");
-  }
-  for (const raw of rules) {
-    const rule = raw.trim();
-    if (rule === "") continue;
-    const [address = "", prefixText, extra] = rule.split("/");
-    const type = isIPv4(address) ? "ipv4" : isIPv6(address) ? "ipv6" : null;
-    if (type === null || extra !== undefined) {
-      throw new PreviewError(
-        `許可する IP アドレスの書き方が違う: ${rule}(例: 10.1.111.5、100.64.0.0/10)`,
-      );
+export function parseAllowList(rules: readonly string[], allowLoopback = true): IpRule[] {
+  const list: IpRule[] = allowLoopback ? [...LOOPBACK_RULES] : [];
+  for (const rule of rules) {
+    if (rule.trim() === "") continue;
+    try {
+      list.push(parseIpRule(rule));
+    } catch (error) {
+      throw new PreviewError((error as IpRuleError).message);
     }
-    if (prefixText === undefined) {
-      list.addAddress(address, type);
-      continue;
-    }
-    const prefix = Number(prefixText);
-    const max = type === "ipv4" ? 32 : 128;
-    if (!/^\d+$/.test(prefixText) || prefix < 0 || prefix > max) {
-      throw new PreviewError(`アドレスの範囲の長さが違う: ${rule}(IPv4 は 0〜32、IPv6 は 0〜128)`);
-    }
-    list.addSubnet(address, prefix, type);
   }
   return list;
 }
 
 /** 端末の IP アドレスが、許可した一覧に入っているか。 */
-export function isAllowed(list: BlockList, address: string | undefined): boolean {
-  if (address === undefined) return false;
-  const normalized = normalizeAddress(address);
-  if (isIPv4(normalized)) return list.check(normalized, "ipv4");
-  if (isIPv6(normalized)) return list.check(normalized, "ipv6");
-  return false;
+export function isAllowed(list: readonly IpRule[], address: string | undefined): boolean {
+  return ipAllowed(address, list);
 }
 
 /**

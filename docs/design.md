@@ -550,6 +550,12 @@ digests:
 - 公開の前に、削除依頼・消去依頼・有効期限の反映(10 章)を作る(2026-12-02 に手元の分を作った。収集・解析・書き出しの前に毎回反映する。D1 への反映は D1 を作るときに)。Pages は書き出した時点の写しなので、削除依頼が届いたら、書き出し直して置き直す。
 - 置く前の確認には、手元のプレビュー(`npm run preview`)を使う。許可した IP アドレスの端末にだけ返し、それ以外は 403 にする。
 
+2026-12-02 追記(置いた): 本人の依頼(「リポジトリ作って cf pages にホストして。ドメインはなくてもいい」)で、GitHub の非公開リポジトリを作り、Cloudflare Pages(`*.pages.dev`)に直接アップロードで置いた。
+
+- 公開範囲の「自分だけ」は、Cloudflare Access ではなく、Pages の前段の処理(`functions/_middleware.ts`)で許可した IP アドレスの端末にだけ返す形にした。手元のプレビューと同じ考え方で、Access の設定(Zero Trust)を増やさずに済むため。許可の一覧は Pages の秘密の値 `ALLOWED_IPS` に入れ、git には入れない。値がなければ誰にも返さない(プレビュー用の置き場所には値を入れていないので、そちらは誰にも返さない)。
+- 置く手順: `npm run flow -- --config events/<名前>.yaml --digest <slug> --publish --out data/site/<slug>/index.html` → `npm run site` → `npx wrangler pages deploy data/site --project-name nostr-topic-digest --branch main`。
+- 削除依頼が届いたら、書き出し直して置き直す(Pages は書き出した時点の写し)。
+
 ### 14.10 やらないこと
 
 - 本文の要約や書き換え。

@@ -40,6 +40,8 @@ Nostr の投稿を集めて話題ごとに束ね、興味のある話題に当�
 - `templates/flow/`: 流れのページのテンプレート(`page.html`、`post.html`、`style.css`)と見本(`sample-input.json` が入力、`sample.json` がそこから組み立てたデータ。投稿は作りもの)。
 - `events/`: イベントの定義(話題、レーンの手がかりの語、期間、予定)。秘密は入れないのでコミットする。`--config events/<名前>.yaml` で使う。イベントごとの違いはここに持たせ、コードはイベントによらない形に保つ(ブランチで分けない)。
 - `src/preview/` と `src/cli/preview.ts`: 書き出したページを、許可した IP アドレスの端末にだけ返すプレビュー用のサーバー(読むだけ)。
+- `src/pages/` と `functions/_middleware.ts`: Cloudflare Pages の前段の処理。許可した IP アドレス(Pages の秘密の値 `ALLOWED_IPS`、コンマ区切り)の端末にだけ返し、値がなければ誰にも返さない。IP の判定(`src/pages/ip.ts`)は手元のプレビューと共通。
+- `src/site/` と `src/cli/site.ts`: Pages に置くディレクトリ(`data/site`)の仕上げ。ページの一覧(index.html)と、応答ヘッダーの指定(_headers)を書く。
 - `tools/shot.mjs`: HTML を、端末の幅を指定して PNG に撮る(ヘッドレスの Chrome を使う)。見た目の確認は、これで幅 375px と 1280px を撮って送る。`--scheme dark` で暗い画面、`--anchor <id>` か `--top` と `--height` でページの一部を撮る。
 - `src/topics/`: 規則だけの話題判定(agy が使えるまでのつなぎ)。`rule-match.ts` が手がかりの語と返信・引用のつながりで選ぶ処理、`topic-report.ts` が集計。結果は保存しない(topic_posts には書かない)。
 - `src/cli/`: コンソールのコマンド。`collect.ts` が収集、`analyze.ts` が区間の解析、`topic.ts` が話題の集計、`profiles.ts` がプロフィールの取得、`flow.ts` が流れのページの書き出し。
@@ -62,6 +64,8 @@ Nostr の投稿を集めて話題ごとに束ね、興味のある話題に当�
 - `npm run flow -- --digest nostrasia-2026 --out data/flow/day.html`: 保存済みの判定結果と参加者の投稿から、流れのページを HTML に書き出す(リレーには取りに行かない)。
 - `npm run flow -- --input data/flow/x.json --out data/flow/x.html`: 判定結果を使わず、投稿の一覧(JSON)から書き出す(リレーにも DB にも触らない)。入力の形は `templates/flow/sample-input.json`。見本を描くなら `npm run flow -- --data templates/flow/sample.json --out data/flow/sample.html`。
 - `npm run flow -- --config events/nostrasia-2026.yaml --digest nostrasia-2026 --publish --out data/site/nostrasia-2026/index.html`: 公開用に書き出す(参加者のほかの投稿を入れない)。書き出したページは git に入れない。
+- `npm run site`: `data/site` に、ページの一覧と応答ヘッダーの指定を書く。
+- `npx wrangler pages deploy data/site --project-name nostr-topic-digest --branch main`: Cloudflare Pages に置く(リポジトリの直下で動かす。`functions/` も一緒に置かれる)。許可する IP アドレスは `npx wrangler pages secret put ALLOWED_IPS --project-name nostr-topic-digest` で入れる(値は git に入れない)。置くのは頼まれたときだけ。
 - `npm run preview -- --allow 100.64.0.0/10`: `data/site` を配信する。許可した IP アドレスとアドレスの範囲(コンマ区切り)の端末にだけ返し、それ以外は 403。この Mac 自身からはいつでも見られる。
 - `node tools/shot.mjs data/flow/x.html data/flow/x-375.png --width 375`: HTML を PNG に撮る。幅 1280 は `--width 1280`。実際の投稿を使った確認用のファイルは `data/`(コミットしない)に置く。
 

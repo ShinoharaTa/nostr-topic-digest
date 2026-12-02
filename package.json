@@ -19,7 +19,8 @@
     "analyze": "tsx src/cli/analyze.ts",
     "flow": "tsx src/cli/flow.ts",
     "profiles": "tsx src/cli/profiles.ts",
-    "preview": "tsx src/cli/preview.ts"
+    "preview": "tsx src/cli/preview.ts",
+    "site": "tsx src/cli/site.ts"
   },
   "dependencies": {
     "ajv": "8.20.0",
@@ -35,6 +36,7 @@
     "@types/ws": "^8.18.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "4.164.0"
   }
 }
