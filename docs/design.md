@@ -555,6 +555,7 @@ digests:
 - 公開範囲の「自分だけ」は、Cloudflare Access ではなく、Pages の前段の処理(`functions/_middleware.ts`)で許可した IP アドレスの端末にだけ返す形にした。手元のプレビューと同じ考え方で、Access の設定(Zero Trust)を増やさずに済むため。許可の一覧は Pages の秘密の値 `ALLOWED_IPS` に入れ、git には入れない。値がなければ誰にも返さない(プレビュー用の置き場所には値を入れていないので、そちらは誰にも返さない)。
 - 置く手順: `npm run flow -- --config events/<名前>.yaml --digest <slug> --publish --out data/site/<slug>/index.html` → `npm run site` → `npx wrangler pages deploy data/site --project-name nostr-topic-digest --branch main`。
 - 削除依頼が届いたら、書き出し直して置き直す(Pages は書き出した時点の写し)。
+- 置いた先: リポジトリ https://github.com/ShinoharaTa/nostr-topic-digest(非公開)、Pages のプロジェクト `nostr-topic-digest`(https://nostr-topic-digest.pages.dev/。本番のブランチは main)。2026-12-02 に置き、許可したアドレスからは 200、許可の一覧のないプレビュー用の置き場所(`deny-check`)では 403 になることを確かめた。
 
 ### 14.10 やらないこと
 
