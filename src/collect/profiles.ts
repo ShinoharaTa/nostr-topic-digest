@@ -4,7 +4,7 @@ import { RelayConnection } from "./relay-client.js";
 
 /** 1 回の REQ で頼む人数の上限。 */
 const AUTHORS_PER_REQUEST = 100;
-/** 保存する名前と画像 URL の長さの上限(文字数)。出すときは別に整える(src/flow/text.ts)。 */
+/** 保存する名前と画像 URL の長さの上限(文字数)。出すときは別に整える(nostr-flow-page の src/flow/text.ts)。 */
 const MAX_NAME_CHARS = 200;
 const MAX_URL_CHARS = 500;
 

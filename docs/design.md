@@ -424,7 +424,7 @@ summaries:
 
 さらに同じ日に、「会場の様子や遠方からの参加者は前日から始まっているので、11/28 12:00 から 11/30 12:00 ごろまでを対象にしたい」と指示をもらい、期間を 2 日にのばした(11/28 12:00〜11/29 08:00 の投稿を取り足した)。
 
-実装の状況(2026-12-02): 14.9 節の 1〜2 まで。`npm run flow -- --digest <slug>` で、保存済みの判定結果と参加者の投稿から HTML を書き出せる。意味でレーンを選び、語を使わない投稿を拾う判定役(agy)はまだない。
+実装の状況(2026-12-02): 14.9 節の 1〜2 まで。保存済みの判定結果と参加者の投稿から HTML を書き出せる。意味でレーンを選び、語を使わない投稿を拾う判定役(agy)はまだない。同じ日に、流れのページの抽出と HTML にする部分を別のリポジトリに分けた(14.12 節)。この章のファイルの場所は分けたあとのもの。
 
 ### 14.1 目的
 
@@ -464,7 +464,7 @@ summaries:
 
 ### 14.4 場面と、1 本に交わる時間
 
-1 本に交わる時間は、タイムテーブルではなく、投稿の増え方から決める(`src/flow/moments.ts`。LLM を使わない)。
+1 本に交わる時間は、タイムテーブルではなく、投稿の増え方から決める(nostr-flow-extract の `src/flow/moments.ts`。LLM を使わない)。
 
 1. 参加者(ボットを自己申告した人を除く)の、話題に当たる投稿の前後 3 時間の投稿から、語の候補を取り出す。日本語は語の切れ目が分からないので、カタカナ・漢字・英字のまとまりと、ひらがなの 3〜5 文字の並びを候補にする。カタカナはひらがなに直した形も候補にする(「ジャンケン」と「じゃんけん」をそろえる)。話題そのものの語、URL、ハッシュタグは除く。
 2. 語ごとに、10 分の窓の中でその語を使った参加者の人数を数える。ふだんの出やすさ(前後 1 日の全員の投稿で数える)と窓の中の投稿数から期待値を出し、4 人以上で、偶然では起きにくい人数(ポアソン分布の上側の確率が 10 万分の 1 以下)なら、急な増え方とする。
@@ -490,15 +490,18 @@ Nostrasia 2026 の 2 日分(2026-11-28 12:00〜11-30 12:00)では、場面が 12
 - URL は短くして出す。本文中の `nostr:` の参照は、NIP-19 / NIP-21 の本文を読むまでは「@…」「引用」とだけ出す。
 - 色: レーンの色は、色覚の違いがあっても隣どうしを見分けられることを確かめた 8 色を、決まった順に使う(明るい画面と暗い画面で別の明るさ)。明るい画面では背景との差が 3:1 に届かない色があるので、レーンの名前を必ず文字でも出す。暗い画面に対応する。
 - ページには、スクリプトを動かさない指定(Content-Security-Policy)を入れる。読み込めるのは画像だけ。
-- テンプレートは 9 章の仕組み(値の埋め込みと繰り返しだけ。値は必ず HTML の特殊文字を置き換える)で `templates/flow/` に置く。リポジトリに置く見本は作りものの投稿。実際の投稿での確認は `data/`(コミットしない)に置いて行う。
+- テンプレートは 9 章の仕組み(値の埋め込みと繰り返しだけ。値は必ず HTML の特殊文字を置き換える)で nostr-flow-page の `templates/flow/` に置く。リポジトリに置く見本は作りものの投稿。実際の投稿での確認は `data/`(コミットしない)に置いて行う。
 
 ### 14.6 描画に渡すデータの形
 
-形は `src/flow/build.ts` の `FlowInput`(入力)と `FlowData`(テンプレートに渡すもの)、見本は `templates/flow/sample-input.json` と `sample.json`。行の区切り、レーンへの振り分け、交わる時間への切り替え、帯グラフ、絞り込みの数は核が済ませ、テンプレートは並べるだけにする。
+形は nostr-flow-page の `src/flow/build.ts` の `FlowInput`(入力。版 1 の形は `schemas/flow-input-v1.json`)と `FlowData`(テンプレートに渡すもの)、見本は `templates/flow/sample-input.json` と `sample.json`。行の区切り、レーンへの振り分け、交わる時間への切り替え、帯グラフ、絞り込みの数は核が済ませ、テンプレートは並べるだけにする。
 
 ### 14.7 設定の例
 
+話題とレーンはこのリポジトリの設定(`events/<名前>.yaml` か `config.yaml`)に、流れのページの題・期間・予定は nostr-flow-extract の `events/<名前>.yaml` に書く(14.12 節)。
+
 ```yaml
+# nostr-topic-digest の設定
 topics:
   - id: nostrasia
     name: Nostrasia
@@ -510,12 +513,14 @@ topics:
       - { id: meet, name: 交流, description: 誰と会った、話した, include: [出会, 名刺, ボドゲ] }
       - { id: venue, name: 会場のひとこと, description: ほかのどれにも入らないひとこと, default: true }
       - { id: away, name: 会場の外から, description: 向かっている人、行けなかった人, include: [電車, 来年, VRChat] }
+```
 
-digests:
+```yaml
+# nostr-flow-extract のイベントの定義
+flows:
   - slug: nostrasia-2026
     title: Nostrasia 2026 当日の流れ
-    topics: [nostrasia]
-    template: flow
+    topic: nostrasia
     window: { from: "2026-11-29 12:00", until: "2026-11-30 00:00" }
     min_confidence: 0.5
     # 参考にだけ使う。together は「全員が同じ場にいる予定」の印。
@@ -523,7 +528,6 @@ digests:
     timetable:
       - { at: "15:00", until: "15:20", title: じゃんけん zap タイム 1, together: true }
       - { at: "18:00", until: "18:40", title: マジックショー, together: true }
-    visibility: private
 ```
 
 ### 14.8 判定役ができたら
@@ -548,12 +552,12 @@ digests:
 - 公開用の書き出し(`--publish`)には、参加者のほかの投稿を入れない。画面で隠していても HTML の中には入ってしまうため。
 - 公開範囲は仮置きで「自分だけ」(Cloudflare Access で絞る)。
 - 公開の前に、削除依頼・消去依頼・有効期限の反映(10 章)を作る(2026-12-02 に手元の分を作った。収集・解析・書き出しの前に毎回反映する。D1 への反映は D1 を作るときに)。Pages は書き出した時点の写しなので、削除依頼が届いたら、書き出し直して置き直す。
-- 置く前の確認には、手元のプレビュー(`npm run preview`)を使う。許可した IP アドレスの端末にだけ返し、それ以外は 403 にする。
+- 置く前の確認には、手元のプレビュー(nostr-flow-page の `npm run preview`)を使う。許可した IP アドレスの端末にだけ返し、それ以外は 403 にする。
 
 2026-12-02 追記(置いた): 本人の依頼(「リポジトリ作って cf pages にホストして。ドメインはなくてもいい」)で、GitHub の非公開リポジトリを作り、Cloudflare Pages(`*.pages.dev`)に直接アップロードで置いた。
 
 - 公開範囲の「自分だけ」は、Cloudflare Access ではなく、Pages の前段の処理(`functions/_middleware.ts`)で許可した IP アドレスの端末にだけ返す形にした。手元のプレビューと同じ考え方で、Access の設定(Zero Trust)を増やさずに済むため。許可の一覧は Pages の秘密の値 `ALLOWED_IPS` に入れ、git には入れない。値がなければ誰にも返さない(プレビュー用の置き場所には値を入れていないので、そちらは誰にも返さない)。
-- 置く手順: `npm run flow -- --config events/<名前>.yaml --digest <slug> --publish --out data/site/<slug>/index.html` → `npm run site` → `npx wrangler pages deploy data/site --project-name nostr-topic-digest --branch main`。
+- 置く手順(14.12 節で分けたあと): このリポジトリで `npm run export`(話題の書き出し) → nostr-flow-extract で `npm run extract -- --publish`(流れの入力) → nostr-flow-page で `npm run page`、`npm run site`、`npx wrangler pages deploy data/site --project-name nostr-topic-digest --branch main`。分ける前は、このリポジトリの `npm run flow -- --digest <slug> --publish` で書き出していた。
 - 削除依頼が届いたら、書き出し直して置き直す(Pages は書き出した時点の写し)。
 - 置いた先: リポジトリ https://github.com/ShinoharaTa/nostr-topic-digest(非公開)、Pages のプロジェクト `nostr-topic-digest`(https://nostr-topic-digest.pages.dev/。本番のブランチは main)。2026-12-02 に置き、許可したアドレスからは 200、許可の一覧のないプレビュー用の置き場所(`deny-check`)では 403 になることを確かめた。
 
@@ -564,6 +568,25 @@ digests:
 - タイムテーブルの自動取得。
 - 画像の保存。
 - スクリプトを使った動き(絞り込みはスタイルシートだけで行う)。
+
+### 14.12 リポジトリを分けた(2026-12-02)
+
+本人の依頼(「コマンドで実行できる流れの抽出部分と、そこから HTML にする部分を分離して分類のコアと分けたい。それぞれ別のリポジトリのほうが嬉しい」)で、案を Issue #1 に書き、「進める」と返事をもらって分けた。
+
+| リポジトリ(どれも非公開) | 役目 |
+| --- | --- |
+| nostr-topic-digest(このリポジトリ) | 分類のコア。収集、保存、つながりの抜き出し、削除の反映、区間の判定、話題とレーンの定義、プロフィール。話題の書き出し(`npm run export`) |
+| nostr-flow-extract | 書き出しとイベントの定義(題、期間、確からしさの下限、予定)から、参加者、場面、出どころを決めて、流れの入力(JSON)を出す |
+| nostr-flow-page | 流れの入力から HTML を書き出す。サイトの仕上げ、Pages の前段の IP 制限、手元のプレビュー、PNG に撮る道具 |
+
+- つなぎ目は 2 つ。コア → 抽出は、話題の書き出し(版つきの JSON Lines。`schemas/export-v1.json`)。抽出 → HTML は、流れの入力(版つきの JSON。nostr-flow-page の `schemas/flow-input-v1.json`)。どちらも受け取る側に写しを置き、1 行ずつ(1 ファイルごとに)形を確かめる。
+- 抽出の側は、コアのデータベースを直接読まない。話題の語やタグを含むか、レーンの手がかりの語に当たるかもコアが判定して書き出す(語の判定の処理をコアの外に写さないため)。
+- レーンはコアが持つ(判定役がレーンを選ぶので、話題の定義の一部)。流れのページの題・期間・予定は抽出の側の `events/` に持つ。コアの設定の `digests` からはタイムテーブルを外した。
+- 小さな共通の処理(時刻の読み取り、本文の中の URL の見つけ方)は、パッケージにせず、使う側に写した。
+- 履歴は写さず、新しいリポジトリはファイルを写して始めた(分けたときのこのリポジトリのコミット 2a3a9c1 を、それぞれの CLAUDE.md に書いた)。
+- `npm run profiles` は、まとめ(`--digest`)ではなく、話題と期間(`--topic --from --until`、前後 1 日を含む)で人を決めるようにした。
+- 確かめたこと: Nostrasia 2026 の判定済みの写し(2026-11-28 12:00〜11-30 12:00)で、分ける前の `npm run flow` と、分けたあとの `export` → `extract` → `page` の出力を比べた。流れの入力は版の項目(`version: 1`)のほかは同じで、HTML は公開用・手元用とも 1 バイトも違わなかった(公開用は Pages に置いてあるものとも同じ)。見本(`sample-input.json` と `sample.json`)から書き出した HTML も同じだった。
+- Cloudflare Pages のプロジェクト(`nostr-topic-digest`)は名前を変えず、これからは nostr-flow-page から置く。分けたあとはまだ置き直していない。
 
 ## 参考にした資料
 

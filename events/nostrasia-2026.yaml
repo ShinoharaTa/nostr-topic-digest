@@ -1,7 +1,7 @@
-# Nostrasia 2026 のイベントの定義(流れのページ用)。秘密は入れない(リレーの URL、話題、レーンの語、期間、予定だけ)。
-# 使い方:
-#   npm run flow -- --config events/nostrasia-2026.yaml --digest nostrasia-2026 --publish --out data/site/nostrasia-2026/index.html
-# 予定は参考にだけ使う(1 本に交わる時間は投稿の増え方から決める)。期間が 2 日にまたがるので、予定は日付つきで書く。
+# Nostrasia 2026 の収集と判定の設定。秘密は入れない(リレーの URL、話題、レーンの語だけ)。
+# 流れのページの題・期間・予定は nostr-flow-extract の events/nostrasia-2026.yaml にある。
+# 使い方(流れのページに渡す書き出し。期間は nostr-flow-extract の定義と同じにする):
+#   npm run export -- --config events/nostrasia-2026.yaml --topic nostrasia --from "2026-11-28 12:00" --until "2026-11-30 12:00" --out data/export/nostrasia-2026.jsonl
 
 sources:
   jp:
@@ -44,26 +44,3 @@ topics:
         name: 会場の外から
         description: 向かっている人、行けなかった人、リモートで見ている人
         include: [行きたかった, 行けな, いけな, エアのすあじ, VRChat, リモート, サテライト, 来年, 向かっ, 向かう, 電車, 着いた, 到着, 帰宅, 帰り]
-
-digests:
-  - slug: nostrasia-2026
-    title: Nostrasia 2026 の流れ
-    topics: [nostrasia]
-    template: flow
-    # 会場へ向かう人や遠方からの参加者の投稿は前日から始まっているので、前日の昼から翌日の昼までにする。
-    window: { from: "2026-11-28 12:00", until: "2026-11-30 12:00" }
-    min_confidence: 0.5
-    # 予定は参考にだけ使う。期間が 2 日にまたがるので、日付も書く(時刻だけだと期間の始まりの日になる)。
-    timetable:
-      - { at: "2026-11-29 12:30", until: "2026-11-29 13:00", title: 開場 }
-      - { at: "2026-11-29 13:00", until: "2026-11-29 13:30", title: 開始あいさつ・メインセッション 1〜2, together: true }
-      - { at: "2026-11-29 13:30", until: "2026-11-29 13:45", title: メインセッション 3 / フリーマーケット }
-      - { at: "2026-11-29 13:45", until: "2026-11-29 14:00", title: メインセッション 4 }
-      - { at: "2026-11-29 14:00", until: "2026-11-29 15:00", title: 交流スペース・ボードゲーム }
-      - { at: "2026-11-29 15:00", until: "2026-11-29 15:20", title: じゃんけん zap タイム 1, together: true }
-      - { at: "2026-11-29 16:00", until: "2026-11-29 16:30", title: LT 1・2, together: true }
-      - { at: "2026-11-29 17:00", until: "2026-11-29 17:20", title: じゃんけん zap タイム 2, together: true }
-      - { at: "2026-11-29 18:00", until: "2026-11-29 18:40", title: マジックショー, together: true }
-      - { at: "2026-11-29 19:00", until: "2026-11-29 19:30", title: 交流タイム }
-      - { at: "2026-11-29 19:30", until: "2026-11-29 20:10", title: 出会いランキング・締めのあいさつ, together: true }
-    visibility: private
