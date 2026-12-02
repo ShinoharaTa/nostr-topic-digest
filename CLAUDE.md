@@ -38,6 +38,8 @@ Nostr の投稿を集めて話題ごとに束ね、興味のある話題に当�
 - `src/template/render.ts`: テンプレートの描画。値の埋め込みと繰り返しだけで、値は必ず HTML の特殊文字を置き換える(置き換えない書き方は使えない)。
 - `src/flow/`: 流れのページ(design.md 14 章)。`terms.ts` と `moments.ts` が場面(参加者のあいだで急に増えた語)の見つけ方、`from-db.ts` が判定結果と参加者の投稿から入力を作る処理(出どころの分け方、タグなしで拾う規則)、`build.ts` が行・レーン・交わる時間・帯グラフへの組み立て、`text.ts` が名前と本文の整形、`page.ts` がテンプレートでの描画。
 - `templates/flow/`: 流れのページのテンプレート(`page.html`、`post.html`、`style.css`)と見本(`sample-input.json` が入力、`sample.json` がそこから組み立てたデータ。投稿は作りもの)。
+- `events/`: イベントの定義(話題、レーンの手がかりの語、期間、予定)。秘密は入れないのでコミットする。`--config events/<名前>.yaml` で使う。イベントごとの違いはここに持たせ、コードはイベントによらない形に保つ(ブランチで分けない)。
+- `src/preview/` と `src/cli/preview.ts`: 書き出したページを、許可した IP アドレスの端末にだけ返すプレビュー用のサーバー(読むだけ)。
 - `tools/shot.mjs`: HTML を、端末の幅を指定して PNG に撮る(ヘッドレスの Chrome を使う)。見た目の確認は、これで幅 375px と 1280px を撮って送る。`--scheme dark` で暗い画面、`--anchor <id>` か `--top` と `--height` でページの一部を撮る。
 - `src/topics/`: 規則だけの話題判定(agy が使えるまでのつなぎ)。`rule-match.ts` が手がかりの語と返信・引用のつながりで選ぶ処理、`topic-report.ts` が集計。結果は保存しない(topic_posts には書かない)。
 - `src/cli/`: コンソールのコマンド。`collect.ts` が収集、`analyze.ts` が区間の解析、`topic.ts` が話題の集計、`profiles.ts` がプロフィールの取得、`flow.ts` が流れのページの書き出し。
@@ -59,6 +61,8 @@ Nostr の投稿を集めて話題ごとに束ね、興味のある話題に当�
 - `npm run profiles -- --digest nostrasia-2026`: 設定の `digests` のまとめの参加者のプロフィール(名前、アイコン、ボットの自己申告)を、リレーから読み取って保存する(頼むのは参加者のぶんだけ。`--refresh` で取り直す)。
 - `npm run flow -- --digest nostrasia-2026 --out data/flow/day.html`: 保存済みの判定結果と参加者の投稿から、流れのページを HTML に書き出す(リレーには取りに行かない)。
 - `npm run flow -- --input data/flow/x.json --out data/flow/x.html`: 判定結果を使わず、投稿の一覧(JSON)から書き出す(リレーにも DB にも触らない)。入力の形は `templates/flow/sample-input.json`。見本を描くなら `npm run flow -- --data templates/flow/sample.json --out data/flow/sample.html`。
+- `npm run flow -- --config events/nostrasia-2026.yaml --digest nostrasia-2026 --publish --out data/site/nostrasia-2026/index.html`: 公開用に書き出す(参加者のほかの投稿を入れない)。書き出したページは git に入れない。
+- `npm run preview -- --allow 100.64.0.0/10`: `data/site` を配信する。許可した IP アドレスとアドレスの範囲(コンマ区切り)の端末にだけ返し、それ以外は 403。この Mac 自身からはいつでも見られる。
 - `node tools/shot.mjs data/flow/x.html data/flow/x-375.png --width 375`: HTML を PNG に撮る。幅 1280 は `--width 1280`。実際の投稿を使った確認用のファイルは `data/`(コミットしない)に置く。
 
 ## 最初の指示

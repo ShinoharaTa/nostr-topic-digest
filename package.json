@@ -18,7 +18,8 @@
     "topic": "tsx src/cli/topic.ts",
     "analyze": "tsx src/cli/analyze.ts",
     "flow": "tsx src/cli/flow.ts",
-    "profiles": "tsx src/cli/profiles.ts"
+    "profiles": "tsx src/cli/profiles.ts",
+    "preview": "tsx src/cli/preview.ts"
   },
   "dependencies": {
     "ajv": "8.20.0",

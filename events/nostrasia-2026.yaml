@@ -1,0 +1,69 @@
+# Nostrasia 2026 のイベントの定義(流れのページ用)。秘密は入れない(リレーの URL、話題、レーンの語、期間、予定だけ)。
+# 使い方:
+#   npm run flow -- --config events/nostrasia-2026.yaml --digest nostrasia-2026 --publish --out data/site/nostrasia-2026/index.html
+# 予定は参考にだけ使う(1 本に交わる時間は投稿の増え方から決める)。期間が 2 日にまたがるので、予定は日付つきで書く。
+
+sources:
+  jp:
+    relays:
+      - wss://relay-jp.shino3.net
+      - wss://yabu.me
+      - wss://r.kojira.io
+      - wss://relay-jp.nostr.wirednet.jp
+      - wss://nrelay-jp.c-stellar.net
+    authors: all
+
+analyzer:
+  bucket_minutes: 30
+
+topics:
+  - id: nostrasia
+    name: Nostrasia
+    description: Nostrasia(Nostr のイベント)の告知、現地の様子、発表の内容、参加した人の感想
+    include: [nostrasia, のすあじ, ノスアジ]
+    exclude: []
+    lanes:
+      - id: talk
+        name: 発表・技術
+        description: 登壇や LT への反応と、そこから始まった技術の話
+        include: [LT, 発表, 登壇, スライド, セッション, 資料, デモ, kohei, tegami, hagakure, NIP, クライアント, 実装, wired, ぽっと通話, trystero, applet, アプレット, nmesh]
+      - id: shop
+        name: フリマ・飲食
+        description: フリーマーケットで買ったもの、売っているもの、飲み物や食べ物
+        include: [フリマ, フリーマーケット, 買っ, 売っ, 売れ, 売り切れ, 完売, グッズ, ステッカー, シール, リストバンド, リスバン, 在庫, お品書き, photozine, 戦利品, ものや, アクキー, 頒布, コーヒー, ケータリング, ビール, 乾杯, キットカット, フルーツサンド, ドーナツ]
+      - id: meet
+        name: 交流
+        description: 誰と会った、話した、ボードゲーム、出会いランキング
+        include: [出会, 会えた, 会った, 挨拶, あいさつ, 話せ, 話した, ハグ, 握手, 名札, 名刺, ボドゲ, ボードゲーム, サイン, 初対面, 久しぶり]
+      - id: venue
+        name: 会場のひとこと
+        description: 会場にいる人の、ほかのどれにも入らないひとこと
+        default: true
+        include: [じゃんけん, ジャンケン, マジック, ランキング, 司会, 会場, カラオケ, 二次会]
+      - id: away
+        name: 会場の外から
+        description: 向かっている人、行けなかった人、リモートで見ている人
+        include: [行きたかった, 行けな, いけな, エアのすあじ, VRChat, リモート, サテライト, 来年, 向かっ, 向かう, 電車, 着いた, 到着, 帰宅, 帰り]
+
+digests:
+  - slug: nostrasia-2026
+    title: Nostrasia 2026 の流れ
+    topics: [nostrasia]
+    template: flow
+    # 会場へ向かう人や遠方からの参加者の投稿は前日から始まっているので、前日の昼から翌日の昼までにする。
+    window: { from: "2026-11-28 12:00", until: "2026-11-30 12:00" }
+    min_confidence: 0.5
+    # 予定は参考にだけ使う。期間が 2 日にまたがるので、日付も書く(時刻だけだと期間の始まりの日になる)。
+    timetable:
+      - { at: "2026-11-29 12:30", until: "2026-11-29 13:00", title: 開場 }
+      - { at: "2026-11-29 13:00", until: "2026-11-29 13:30", title: 開始あいさつ・メインセッション 1〜2, together: true }
+      - { at: "2026-11-29 13:30", until: "2026-11-29 13:45", title: メインセッション 3 / フリーマーケット }
+      - { at: "2026-11-29 13:45", until: "2026-11-29 14:00", title: メインセッション 4 }
+      - { at: "2026-11-29 14:00", until: "2026-11-29 15:00", title: 交流スペース・ボードゲーム }
+      - { at: "2026-11-29 15:00", until: "2026-11-29 15:20", title: じゃんけん zap タイム 1, together: true }
+      - { at: "2026-11-29 16:00", until: "2026-11-29 16:30", title: LT 1・2, together: true }
+      - { at: "2026-11-29 17:00", until: "2026-11-29 17:20", title: じゃんけん zap タイム 2, together: true }
+      - { at: "2026-11-29 18:00", until: "2026-11-29 18:40", title: マジックショー, together: true }
+      - { at: "2026-11-29 19:00", until: "2026-11-29 19:30", title: 交流タイム }
+      - { at: "2026-11-29 19:30", until: "2026-11-29 20:10", title: 出会いランキング・締めのあいさつ, together: true }
+    visibility: private
