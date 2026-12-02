@@ -16,6 +16,7 @@ const TOPIC: TopicConfig = {
   description: "",
   include: ["nostrasia", "のすあじ"],
   exclude: [],
+  lanes: [],
 };
 
 const id = (n: number) => n.toString(16).padStart(64, "0");

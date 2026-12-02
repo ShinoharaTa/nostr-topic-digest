@@ -20,10 +20,10 @@ export interface LinkSource {
 const HEX64 = /^[0-9a-f]{64}$/;
 
 // URL に使える ASCII の文字だけを拾う。日本語が空白なしで続いても、そこで切れる。
-const URL_PATTERN = /https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+/g;
+export const URL_PATTERN = /https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+/g;
 
 /** 文末の句読点と、対になる開きのない閉じかっこを落とす。 */
-function trimUrl(url: string): string {
+export function trimUrl(url: string): string {
   let text = url;
   for (;;) {
     const last = text.at(-1);

@@ -26,6 +26,9 @@ topics:
     description: どういう投稿を拾いたいかを文章で書く
     include: []             # 手がかりになる語(なくてもよい)
     exclude: []
+    lanes:                  # 流れのページで横に並べる単位(なくてもよい)。書くなら default を 1 本決める
+      - { id: main, name: レーンの名前, description: どういう投稿を入れるかを文章で書く, include: [手がかりの語] }
+      - { id: other, name: そのほか, description: どれにも合わない投稿, default: true }
 
 digests:
   - slug: example-weekly
@@ -37,6 +40,18 @@ digests:
     post:
       schedule: "0 21 * * 0"
       relays: jp
+  - slug: example-flow     # 流れのページ(投稿をそのまま時刻順に並べる)
+    title: 流れのページの題
+    topics: [example]       # 話題は 1 つ
+    template: flow
+    window: { from: "2026-11-29 12:00", until: "2026-11-30 00:00" }
+    min_confidence: 0.5     # 載せる投稿の確からしさの下限
+    # 予定は参考にだけ使う(1 本に交わる時間は投稿の増え方から決める)。together: true は「全員が同じ場にいる予定」の印。
+    # 時刻だけ("15:00")は期間の始まり以降で最初に来るその時刻になるので、期間が何日にもわたるときは日付も書く。
+    timetable:
+      - { at: "15:00", until: "15:20", title: 全員が同じ場にいる企画, together: true }
+      - { at: "13:30", until: "13:45", title: 並行して進む企画 }
+    visibility: private
 
 summaries:
   - id: morning

@@ -45,6 +45,41 @@ export function normalizeText(text: string): string {
 }
 
 /**
+ * ならした text が、ならした term を含むか。
+ * 3 文字以下の英数字だけの語(「LT」「NIP」など)は、英数字の切れ目で区切られているときだけ当たりにする
+ * (「salt」の中の「lt」に当てないため)。それ以外は、含んでいれば当たり。
+ */
+export function containsNormalized(text: string, term: string): boolean {
+  if (term === "") return false;
+  if (term.length <= 3 && /^[a-z0-9]+$/.test(term)) {
+    let from = 0;
+    for (;;) {
+      const index = text.indexOf(term, from);
+      if (index < 0) return false;
+      const before = text[index - 1] ?? "";
+      const after = text[index + term.length] ?? "";
+      if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true;
+      from = index + 1;
+    }
+  }
+  return text.includes(term);
+}
+
+/** レーンのうち、手がかりの語を含む最初のものと、当たった語。どれにも当たらなければ null。 */
+export function laneByTerms(
+  lanes: readonly { readonly id: string; readonly include: readonly string[] }[],
+  content: string,
+): { lane: string; term: string } | null {
+  const text = normalizeText(content);
+  for (const lane of lanes) {
+    for (const term of lane.include) {
+      if (containsNormalized(text, normalizeText(term))) return { lane: lane.id, term };
+    }
+  }
+  return null;
+}
+
+/**
  * 本文かハッシュタグに含まれる手がかりの語を、include の順で返す。
  * 除外の語を含むときは空。
  */
@@ -57,7 +92,7 @@ export function matchedTerms(
   const tags = hashtags.map(normalizeText);
   const has = (term: string) => {
     const needle = normalizeText(term);
-    return text.includes(needle) || tags.some((tag) => tag.includes(needle));
+    return containsNormalized(text, needle) || tags.some((tag) => containsNormalized(tag, needle));
   };
   if (rule.exclude.some(has)) return [];
   return rule.include.filter(has);

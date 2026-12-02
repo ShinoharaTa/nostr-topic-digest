@@ -217,4 +217,35 @@ ALTER TABLE links_v3 RENAME TO links;
 CREATE INDEX links_type_target ON links (type, target);
 `;
 
-export const MIGRATIONS: readonly string[] = [V1, V2, V3];
+/**
+ * 版 4: どの投稿をどの区間の判定に回したかを持つ。
+ * かたまりにも話題にも入らなかった投稿は cluster_posts にも topic_posts にも残らないので、
+ * 「まだ判定に回していない投稿」(後から届いた投稿を含む)を見分けるために要る。
+ */
+const V4 = `
+CREATE TABLE bucket_posts (
+  event_id     TEXT PRIMARY KEY REFERENCES events (id) ON DELETE CASCADE,
+  bucket_start INTEGER NOT NULL REFERENCES buckets (start_at)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX bucket_posts_bucket_start ON bucket_posts (bucket_start);
+`;
+
+/**
+ * 版 5: 話題の中のレーン(design.md 14.3 節)。
+ * topics.lanes は、その版の定義に含まれるレーン(JSON の配列)。
+ * topic_posts.lane は、判定役が選んだレーンの id。レーンのない話題では NULL。
+ */
+const V5 = `
+ALTER TABLE topics ADD COLUMN lanes TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(lanes));
+ALTER TABLE topic_posts ADD COLUMN lane TEXT;
+`;
+
+/**
+ * 版 6: プロフィールに、ボットであることの自己申告(NIP-24 の kind 0 の bot)を持つ。
+ * 流れのページで、ボットの投稿を見分けるのと、場内の話題を数えるときに外すのに使う。
+ */
+const V6 = `
+ALTER TABLE profiles ADD COLUMN bot INTEGER NOT NULL DEFAULT 0 CHECK (bot IN (0, 1));
+`;
+
+export const MIGRATIONS: readonly string[] = [V1, V2, V3, V4, V5, V6];

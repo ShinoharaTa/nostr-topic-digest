@@ -84,8 +84,9 @@ export class FakeRelay {
       .filter(
         (e) =>
           filter.kinds.includes(e.kind) &&
-          e.created_at >= filter.since &&
-          e.created_at <= filter.until,
+          (filter.authors === undefined || filter.authors.includes(e.pubkey)) &&
+          (filter.since === undefined || e.created_at >= filter.since) &&
+          (filter.until === undefined || e.created_at <= filter.until),
       )
       .sort((a, b) => b.created_at - a.created_at || a.id.localeCompare(b.id))
       .slice(0, Math.min(filter.limit, this.maxLimit));

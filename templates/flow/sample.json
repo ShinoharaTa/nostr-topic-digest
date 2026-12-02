@@ -1,0 +1,1085 @@
+{
+  "title": "もくもく会 当日の流れ(見本)",
+  "period": "01/15 17:00〜18:00",
+  "stats": {
+    "posts": 17,
+    "people": 8,
+    "together": 1,
+    "moments": 2
+  },
+  "lanes": [
+    {
+      "id": "talk",
+      "name": "発表",
+      "color": "#257de0",
+      "color_dark": "#338ced",
+      "count": 4
+    },
+    {
+      "id": "food",
+      "name": "ごはん",
+      "color": "#f47230",
+      "color_dark": "#e76624",
+      "count": 4
+    },
+    {
+      "id": "chat",
+      "name": "雑談",
+      "color": "#00b894",
+      "color_dark": "#00a888",
+      "count": 6
+    },
+    {
+      "id": "away",
+      "name": "会場の外から",
+      "color": "#f2a600",
+      "color_dark": "#d28e05",
+      "count": 3
+    }
+  ],
+  "kinds": [
+    {
+      "id": "tagged",
+      "name": "タグ・語あり",
+      "count": 9,
+      "on": true
+    },
+    {
+      "id": "picked",
+      "name": "タグなしで拾った",
+      "count": 8,
+      "on": true
+    },
+    {
+      "id": "other",
+      "name": "参加者のほかの投稿",
+      "count": 3,
+      "on": false
+    }
+  ],
+  "strip": {
+    "bars": [
+      {
+        "anchor": "r-1800000000",
+        "label": "17:00〜 4 件(発表 2、ごはん 1、会場の外から 1)",
+        "height": 100,
+        "stack": [
+          {
+            "color": "#257de0",
+            "color_dark": "#338ced",
+            "height": 50
+          },
+          {
+            "color": "#f47230",
+            "color_dark": "#e76624",
+            "height": 25
+          },
+          {
+            "color": "#f2a600",
+            "color_dark": "#d28e05",
+            "height": 25
+          }
+        ]
+      },
+      {
+        "anchor": "r-1800000600",
+        "label": "17:10〜 3 件(発表 1、ごはん 1、雑談 1)",
+        "height": 75,
+        "stack": [
+          {
+            "color": "#257de0",
+            "color_dark": "#338ced",
+            "height": 25
+          },
+          {
+            "color": "#f47230",
+            "color_dark": "#e76624",
+            "height": 25
+          },
+          {
+            "color": "#00b894",
+            "color_dark": "#00a888",
+            "height": 25
+          }
+        ]
+      },
+      {
+        "anchor": "r-1800001200",
+        "label": "17:20〜 4 件(発表 1、ごはん 1、雑談 1、会場の外から 1)",
+        "height": 100,
+        "stack": [
+          {
+            "color": "#257de0",
+            "color_dark": "#338ced",
+            "height": 25
+          },
+          {
+            "color": "#f47230",
+            "color_dark": "#e76624",
+            "height": 25
+          },
+          {
+            "color": "#00b894",
+            "color_dark": "#00a888",
+            "height": 25
+          },
+          {
+            "color": "#f2a600",
+            "color_dark": "#d28e05",
+            "height": 25
+          }
+        ]
+      },
+      {
+        "anchor": "r-1800001800",
+        "label": "17:30〜 2 件(雑談 2)",
+        "height": 50,
+        "stack": [
+          {
+            "color": "#00b894",
+            "color_dark": "#00a888",
+            "height": 50
+          }
+        ]
+      },
+      {
+        "anchor": "r-1800002400",
+        "label": "17:40〜 2 件(ごはん 1、雑談 1)",
+        "height": 50,
+        "stack": [
+          {
+            "color": "#f47230",
+            "color_dark": "#e76624",
+            "height": 25
+          },
+          {
+            "color": "#00b894",
+            "color_dark": "#00a888",
+            "height": 25
+          }
+        ]
+      },
+      {
+        "anchor": "r-1800003000",
+        "label": "17:50〜 2 件(雑談 1、会場の外から 1)",
+        "height": 50,
+        "stack": [
+          {
+            "color": "#00b894",
+            "color_dark": "#00a888",
+            "height": 25
+          },
+          {
+            "color": "#f2a600",
+            "color_dark": "#d28e05",
+            "height": 25
+          }
+        ]
+      }
+    ],
+    "hours": [],
+    "days": [],
+    "bar_minutes": 10,
+    "moments": [
+      {
+        "left": 8.33,
+        "width": 5,
+        "anchor": "r-1800000000",
+        "title": "場内の話題「スライド」(17:05〜17:08、4 人、「スライド」)",
+        "together": false,
+        "number": 1,
+        "lower": false
+      },
+      {
+        "left": 36.67,
+        "width": 23.33,
+        "anchor": "m-1800001320",
+        "title": "クイズ大会(17:22〜17:36、7 人、「クイズ」「優勝」)",
+        "together": true,
+        "number": 2,
+        "lower": false
+      }
+    ],
+    "planned": [
+      {
+        "left": 0,
+        "title": "予定 17:00 発表 1"
+      },
+      {
+        "left": 33.33,
+        "title": "予定 17:20 クイズ大会"
+      },
+      {
+        "left": 75,
+        "title": "予定 17:45 片付け"
+      }
+    ],
+    "max": 4
+  },
+  "toc": [
+    {
+      "anchor": "r-1800000000",
+      "time": "17:05",
+      "title": "場内の話題「スライド」",
+      "detail": "4 人、「スライド」",
+      "together": false,
+      "number": 1
+    },
+    {
+      "anchor": "m-1800001320",
+      "time": "17:22",
+      "title": "クイズ大会",
+      "detail": "7 人、「クイズ」「優勝」。予定 17:20 クイズ大会(2 分あと)",
+      "together": true,
+      "number": 2
+    }
+  ],
+  "has_toc": true,
+  "layout": {
+    "lane_count": 4,
+    "trunk_column": 3,
+    "trunk_span": 2
+  },
+  "connectors": [
+    {
+      "lane": "talk",
+      "color": "#257de0",
+      "color_dark": "#338ced",
+      "merge": "M 12.5 0 C 12.5 12 50 8 50 20",
+      "split": "M 50 0 C 50 12 12.5 8 12.5 20"
+    },
+    {
+      "lane": "food",
+      "color": "#f47230",
+      "color_dark": "#e76624",
+      "merge": "M 37.5 0 C 37.5 12 50 8 50 20",
+      "split": "M 50 0 C 50 12 37.5 8 37.5 20"
+    },
+    {
+      "lane": "chat",
+      "color": "#00b894",
+      "color_dark": "#00a888",
+      "merge": "M 62.5 0 C 62.5 12 50 8 50 20",
+      "split": "M 50 0 C 50 12 62.5 8 62.5 20"
+    },
+    {
+      "lane": "away",
+      "color": "#f2a600",
+      "color_dark": "#d28e05",
+      "merge": "M 87.5 0 C 87.5 12 50 8 50 20",
+      "split": "M 50 0 C 50 12 87.5 8 87.5 20"
+    }
+  ],
+  "segments": [
+    {
+      "is_split": true,
+      "is_together": false,
+      "anchor": "s-1800000000",
+      "rows": [
+        {
+          "time": "17:00",
+          "day": "",
+          "anchor": "r-1800000000",
+          "quiet": false,
+          "markers": [
+            {
+              "is_moment": false,
+              "is_planned": true,
+              "time": "17:00",
+              "text": "予定 発表 1"
+            },
+            {
+              "is_moment": true,
+              "is_planned": false,
+              "time": "17:05",
+              "text": "場内の話題「スライド」 4 人"
+            }
+          ],
+          "has_markers": true,
+          "cells": [
+            {
+              "lane": "talk",
+              "color": "#257de0",
+              "color_dark": "#338ced",
+              "posts": [
+                {
+                  "time": "17:01",
+                  "name": "ねこ",
+                  "initial": "ね",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "talk",
+                  "lane_name": "発表",
+                  "color": "#257de0",
+                  "color_dark": "#338ced",
+                  "order": 1,
+                  "kind": "tagged",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "発表はじまった #もくもく会"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                },
+                {
+                  "time": "17:06",
+                  "name": "ねこ",
+                  "initial": "ね",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "talk",
+                  "lane_name": "発表",
+                  "color": "#257de0",
+                  "color_dark": "#338ced",
+                  "order": 4,
+                  "kind": "picked",
+                  "why": "場内の話題「スライド」",
+                  "has_why": true,
+                  "parts": [
+                    {
+                      "mark": "スライド"
+                    },
+                    {
+                      "text": "はここ "
+                    },
+                    {
+                      "link": "slides.example.com/…"
+                    },
+                    {
+                      "text": " です"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "food",
+              "color": "#f47230",
+              "color_dark": "#e76624",
+              "posts": [
+                {
+                  "time": "17:04",
+                  "name": "うさぎ",
+                  "initial": "う",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "food",
+                  "lane_name": "ごはん",
+                  "color": "#f47230",
+                  "color_dark": "#e76624",
+                  "order": 3,
+                  "kind": "tagged",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "差し入れのおにぎり置いておきます #もくもく会"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "chat",
+              "color": "#00b894",
+              "color_dark": "#00a888",
+              "posts": [
+                {
+                  "time": "17:08",
+                  "name": "たぬき",
+                  "initial": "た",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "chat",
+                  "lane_name": "雑談",
+                  "color": "#00b894",
+                  "color_dark": "#00a888",
+                  "order": 5,
+                  "kind": "other",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "机が足りないかも"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "away",
+              "color": "#f2a600",
+              "color_dark": "#d28e05",
+              "posts": [
+                {
+                  "time": "17:02",
+                  "name": "いぬ",
+                  "initial": "い",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "away",
+                  "lane_name": "会場の外から",
+                  "color": "#f2a600",
+                  "color_dark": "#d28e05",
+                  "order": 2,
+                  "kind": "picked",
+                  "why": "「電車」",
+                  "has_why": true,
+                  "parts": [
+                    {
+                      "mark": "電車"
+                    },
+                    {
+                      "text": "が遅れてる。あと 20 分で着きます"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "time": "17:10",
+          "day": "",
+          "anchor": "r-1800000600",
+          "quiet": false,
+          "markers": [],
+          "has_markers": false,
+          "cells": [
+            {
+              "lane": "talk",
+              "color": "#257de0",
+              "color_dark": "#338ced",
+              "posts": [
+                {
+                  "time": "17:12",
+                  "name": "きつね",
+                  "initial": "き",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "talk",
+                  "lane_name": "発表",
+                  "color": "#257de0",
+                  "color_dark": "#338ced",
+                  "order": 1,
+                  "kind": "tagged",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "<b>太字</b> と書いても太字にはならない #もくもく会"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "food",
+              "color": "#f47230",
+              "color_dark": "#e76624",
+              "posts": [
+                {
+                  "time": "17:14",
+                  "name": "うさぎ",
+                  "initial": "う",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "food",
+                  "lane_name": "ごはん",
+                  "color": "#f47230",
+                  "color_dark": "#e76624",
+                  "order": 2,
+                  "kind": "picked",
+                  "why": "表示中の投稿への返信",
+                  "has_why": true,
+                  "parts": [
+                    {
+                      "text": "おにぎり残り 3 個"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "chat",
+              "color": "#00b894",
+              "color_dark": "#00a888",
+              "posts": [
+                {
+                  "time": "17:15",
+                  "name": "りす",
+                  "initial": "り",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "chat",
+                  "lane_name": "雑談",
+                  "color": "#00b894",
+                  "color_dark": "#00a888",
+                  "order": 3,
+                  "kind": "tagged",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "知らないレーンの投稿は「雑談」に入る #もくもく会"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "away",
+              "color": "#f2a600",
+              "color_dark": "#d28e05",
+              "posts": []
+            }
+          ]
+        },
+        {
+          "time": "17:20",
+          "day": "",
+          "anchor": "r-1800001200",
+          "quiet": false,
+          "markers": [],
+          "has_markers": false,
+          "cells": [
+            {
+              "lane": "talk",
+              "color": "#257de0",
+              "color_dark": "#338ced",
+              "posts": []
+            },
+            {
+              "lane": "food",
+              "color": "#f47230",
+              "color_dark": "#e76624",
+              "posts": []
+            },
+            {
+              "lane": "chat",
+              "color": "#00b894",
+              "color_dark": "#00a888",
+              "posts": []
+            },
+            {
+              "lane": "away",
+              "color": "#f2a600",
+              "color_dark": "#d28e05",
+              "posts": []
+            }
+          ]
+        }
+      ],
+      "first": true,
+      "last": false
+    },
+    {
+      "is_split": false,
+      "is_together": true,
+      "anchor": "m-1800001320",
+      "title": "クイズ大会",
+      "span": "17:22〜17:37",
+      "people": 7,
+      "terms": [
+        "クイズ",
+        "優勝"
+      ],
+      "planned": "予定 17:20 クイズ大会(2 分あと)",
+      "rows": [
+        {
+          "time": "17:22",
+          "day": "",
+          "anchor": "r-1800001320",
+          "quiet": false,
+          "markers": [],
+          "has_markers": false,
+          "posts": [
+            {
+              "time": "17:22",
+              "name": "ねこ",
+              "initial": "ね",
+              "avatar": "",
+              "has_avatar": false,
+              "lane": "chat",
+              "lane_name": "雑談",
+              "color": "#00b894",
+              "color_dark": "#00a888",
+              "order": 1,
+              "kind": "tagged",
+              "why": "",
+              "has_why": false,
+              "parts": [
+                {
+                  "text": "クイズ大会はじまる！ #もくもく会"
+                }
+              ],
+              "has_text": true,
+              "images": [],
+              "has_images": false,
+              "warning": false,
+              "bot": false
+            },
+            {
+              "time": "17:23",
+              "name": "いぬ",
+              "initial": "い",
+              "avatar": "",
+              "has_avatar": false,
+              "lane": "away",
+              "lane_name": "会場の外から",
+              "color": "#f2a600",
+              "color_dark": "#d28e05",
+              "order": 2,
+              "kind": "picked",
+              "why": "「着いた」",
+              "has_why": true,
+              "parts": [
+                {
+                  "mark": "着いた"
+                },
+                {
+                  "text": "。もう始まってる"
+                }
+              ],
+              "has_text": true,
+              "images": [],
+              "has_images": false,
+              "warning": false,
+              "bot": false
+            },
+            {
+              "time": "17:24",
+              "name": "うさぎ",
+              "initial": "う",
+              "avatar": "",
+              "has_avatar": false,
+              "lane": "food",
+              "lane_name": "ごはん",
+              "color": "#f47230",
+              "color_dark": "#e76624",
+              "order": 3,
+              "kind": "picked",
+              "why": "場内の話題「クイズ」",
+              "has_why": true,
+              "parts": [
+                {
+                  "mark": "クイズ"
+                },
+                {
+                  "text": "の景品はおにぎりです"
+                }
+              ],
+              "has_text": true,
+              "images": [],
+              "has_images": false,
+              "warning": false,
+              "bot": false
+            },
+            {
+              "time": "17:27",
+              "name": "きつね",
+              "initial": "き",
+              "avatar": "",
+              "has_avatar": false,
+              "lane": "talk",
+              "lane_name": "発表",
+              "color": "#257de0",
+              "color_dark": "#338ced",
+              "order": 4,
+              "kind": "picked",
+              "why": "表示中の投稿への返信",
+              "has_why": true,
+              "parts": [
+                {
+                  "text": "1 問目から難しい"
+                }
+              ],
+              "has_text": true,
+              "images": [],
+              "has_images": false,
+              "warning": false,
+              "bot": false
+            }
+          ]
+        },
+        {
+          "time": "17:30",
+          "day": "",
+          "anchor": "r-1800001800",
+          "quiet": false,
+          "markers": [],
+          "has_markers": false,
+          "posts": [
+            {
+              "time": "17:33",
+              "name": "たぬき",
+              "initial": "た",
+              "avatar": "",
+              "has_avatar": false,
+              "lane": "chat",
+              "lane_name": "雑談",
+              "color": "#00b894",
+              "color_dark": "#00a888",
+              "order": 1,
+              "kind": "tagged",
+              "why": "",
+              "has_why": false,
+              "parts": [],
+              "has_text": false,
+              "images": [],
+              "has_images": false,
+              "warning": true,
+              "bot": false
+            },
+            {
+              "time": "17:36",
+              "name": "りす",
+              "initial": "り",
+              "avatar": "",
+              "has_avatar": false,
+              "lane": "chat",
+              "lane_name": "雑談",
+              "color": "#00b894",
+              "color_dark": "#00a888",
+              "order": 2,
+              "kind": "picked",
+              "why": "場内の話題「優勝」",
+              "has_why": true,
+              "parts": [
+                {
+                  "mark": "優勝"
+                },
+                {
+                  "text": "は いぬ さん 🎉"
+                }
+              ],
+              "has_text": true,
+              "images": [],
+              "has_images": false,
+              "warning": false,
+              "bot": false
+            }
+          ]
+        }
+      ],
+      "first": false,
+      "last": false
+    },
+    {
+      "is_split": true,
+      "is_together": false,
+      "anchor": "s-1800002220",
+      "rows": [
+        {
+          "time": "17:37",
+          "day": "",
+          "anchor": "r-1800002220",
+          "quiet": false,
+          "markers": [],
+          "has_markers": false,
+          "cells": [
+            {
+              "lane": "talk",
+              "color": "#257de0",
+              "color_dark": "#338ced",
+              "posts": []
+            },
+            {
+              "lane": "food",
+              "color": "#f47230",
+              "color_dark": "#e76624",
+              "posts": []
+            },
+            {
+              "lane": "chat",
+              "color": "#00b894",
+              "color_dark": "#00a888",
+              "posts": []
+            },
+            {
+              "lane": "away",
+              "color": "#f2a600",
+              "color_dark": "#d28e05",
+              "posts": []
+            }
+          ]
+        },
+        {
+          "time": "17:40",
+          "day": "",
+          "anchor": "r-1800002400",
+          "quiet": false,
+          "markers": [
+            {
+              "is_moment": false,
+              "is_planned": true,
+              "time": "17:45",
+              "text": "予定 片付け"
+            }
+          ],
+          "has_markers": true,
+          "cells": [
+            {
+              "lane": "talk",
+              "color": "#257de0",
+              "color_dark": "#338ced",
+              "posts": [
+                {
+                  "time": "17:43",
+                  "name": "ねこ",
+                  "initial": "ね",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "talk",
+                  "lane_name": "発表",
+                  "color": "#257de0",
+                  "color_dark": "#338ced",
+                  "order": 2,
+                  "kind": "other",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "さっきの発表の続きを聞いてる @…"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "food",
+              "color": "#f47230",
+              "color_dark": "#e76624",
+              "posts": [
+                {
+                  "time": "17:41",
+                  "name": "いぬ",
+                  "initial": "い",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "food",
+                  "lane_name": "ごはん",
+                  "color": "#f47230",
+                  "color_dark": "#e76624",
+                  "order": 1,
+                  "kind": "tagged",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "景品のおにぎりうまい #もくもく会"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "chat",
+              "color": "#00b894",
+              "color_dark": "#00a888",
+              "posts": [
+                {
+                  "time": "17:47",
+                  "name": "01234567…",
+                  "initial": "0",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "chat",
+                  "lane_name": "雑談",
+                  "color": "#00b894",
+                  "color_dark": "#00a888",
+                  "order": 3,
+                  "kind": "tagged",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "名前が分からない人は、公開鍵の先頭を出す #もくもく会"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "away",
+              "color": "#f2a600",
+              "color_dark": "#d28e05",
+              "posts": []
+            }
+          ]
+        },
+        {
+          "time": "17:50",
+          "day": "",
+          "anchor": "r-1800003000",
+          "quiet": false,
+          "markers": [],
+          "has_markers": false,
+          "cells": [
+            {
+              "lane": "talk",
+              "color": "#257de0",
+              "color_dark": "#338ced",
+              "posts": []
+            },
+            {
+              "lane": "food",
+              "color": "#f47230",
+              "color_dark": "#e76624",
+              "posts": []
+            },
+            {
+              "lane": "chat",
+              "color": "#00b894",
+              "color_dark": "#00a888",
+              "posts": [
+                {
+                  "time": "17:50",
+                  "name": "まとめくん",
+                  "initial": "ま",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "chat",
+                  "lane_name": "雑談",
+                  "color": "#00b894",
+                  "color_dark": "#00a888",
+                  "order": 1,
+                  "kind": "tagged",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "いまのタイムラインのまとめ: クイズ大会が盛り上がりました #もくもく会"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": true
+                },
+                {
+                  "time": "17:56",
+                  "name": "うさぎ",
+                  "initial": "う",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "chat",
+                  "lane_name": "雑談",
+                  "color": "#00b894",
+                  "color_dark": "#00a888",
+                  "order": 3,
+                  "kind": "other",
+                  "why": "",
+                  "has_why": false,
+                  "parts": [
+                    {
+                      "text": "片付けはじめます"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            },
+            {
+              "lane": "away",
+              "color": "#f2a600",
+              "color_dark": "#d28e05",
+              "posts": [
+                {
+                  "time": "17:52",
+                  "name": "きつね",
+                  "initial": "き",
+                  "avatar": "",
+                  "has_avatar": false,
+                  "lane": "away",
+                  "lane_name": "会場の外から",
+                  "color": "#f2a600",
+                  "color_dark": "#d28e05",
+                  "order": 2,
+                  "kind": "picked",
+                  "why": "「帰り」",
+                  "has_why": true,
+                  "parts": [
+                    {
+                      "text": "先に帰ります。おつかれさまでした"
+                    }
+                  ],
+                  "has_text": true,
+                  "images": [],
+                  "has_images": false,
+                  "warning": false,
+                  "bot": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "first": false,
+      "last": true
+    }
+  ],
+  "coverage": "見本のデータ(作りものの投稿)",
+  "note": "これはテンプレートの見本です。投稿も名前も作りものです。"
+}

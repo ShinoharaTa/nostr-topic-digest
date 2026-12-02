@@ -102,6 +102,30 @@ describe("collectOnce: 初回", () => {
     });
   });
 
+  it("保存するときに、返信やハッシュタグのつながりも抜き出す", async () => {
+    const root = post(10, "根");
+    const reply = signEvent(key, {
+      created_at: SINCE + 20,
+      content: "返信 https://example.com/",
+      tags: [
+        ["e", root.id, "", "root"],
+        ["t", "Nostr"],
+      ],
+    });
+    relayA.events = [root, reply];
+    await collectOnce(options());
+
+    expect(
+      db.prepare("SELECT type, target FROM links WHERE event_id = ? ORDER BY type").all(reply.id),
+    ).toEqual([
+      { type: "hashtag", target: "nostr" },
+      { type: "reply", target: root.id },
+      { type: "root", target: root.id },
+      { type: "url", target: "https://example.com/" },
+    ]);
+    expect(count("links")).toBe(4);
+  });
+
   it("取れた範囲を区間ごとに記録し、リレーの位置を進める", async () => {
     relayA.events = [post(100)];
     const [report] = await collectOnce(options());

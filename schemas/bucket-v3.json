@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "区間の判定結果(契約の版 3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["assignments", "new_clusters", "topics", "summary"],
+  "properties": {
+    "assignments": {
+      "description": "入力の clusters にある、すでにあるかたまりへの追加",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cluster", "posts"],
+        "properties": {
+          "cluster": { "type": "string", "pattern": "^c[0-9]+$" },
+          "posts": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^p[0-9]+$" }
+          }
+        }
+      }
+    },
+    "new_clusters": {
+      "description": "新しく作るかたまり",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label", "description", "posts"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^n[0-9]+$" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 30 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "posts": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^p[0-9]+$" }
+          }
+        }
+      }
+    },
+    "topics": {
+      "description": "登録済みの話題に当たる投稿",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "post", "confidence", "reason", "lane"],
+        "properties": {
+          "topic": { "type": "string", "minLength": 1 },
+          "post": { "type": "string", "pattern": "^p[0-9]+$" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "reason": { "type": "string", "maxLength": 100 },
+          "lane": {
+            "description": "その話題のレーンの id。レーンのない話題では空文字",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "summary": {
+      "description": "この区間の要約。書くことがなければ空",
+      "type": "string",
+      "maxLength": 200
+    }
+  }
+}

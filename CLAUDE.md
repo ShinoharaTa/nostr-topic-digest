@@ -30,11 +30,18 @@ Nostr の投稿を集めて話題ごとに束ね、興味のある話題に当�
 
 - `tools/measure-flow.mjs`: 日本語圏リレー 5 本の直近 24 時間の kind 1 を数える(読み取りのみ。`node tools/measure-flow.mjs`)。design.md 3.4 節の数字はこれで取った。
 - `src/db/`: 手元の SQLite。`migrations.ts` がスキーマ(design.md 7 章の 15 テーブル)、`database.ts` が開く処理と移行。コミット済みの移行は書き換えず、末尾に足す。
-- `src/collect/`: 収集。`collect.ts` が 1 回分の取得(前回の続きか、指定した範囲)、`relay-client.ts` が読み取り専用の接続(REQ と CLOSE しか送らない)、`coverage.ts` が区間 × リレーの取得状況。
+- `src/collect/`: 収集。`collect.ts` が 1 回分の取得(前回の続きか、指定した範囲)、`profiles.ts` がまとめに載る人のプロフィール(kind 0)の取得、`relay-client.ts` が読み取り専用の接続(REQ と CLOSE しか送らない)、`coverage.ts` が区間 × リレーの取得状況。
 - `src/preprocess/`: 前処理(LLM を使わない)。`links.ts` が返信・引用・リポスト・言及・URL・ハッシュタグの抜き出し、`preprocess.ts` がそれを links に入れる処理。
+- `src/analyze/`: 30 分区間の判定。`prepare.ts` が入力の組み立て、`contract.ts` が判定役との契約(入力と出力の形、検証)、`judge.ts` が判定役の起動、`commit.ts` が確定とレシート、`analyze.ts` が 1 区間分の流れ(やり直しを含む)。
+- `schemas/bucket-v3.json`: 判定役の出力の JSON Schema(契約の版 3。話題の中のレーンを含む)。変えるときは版を上げる。
+- `src/judge/`: 規則だけの偽の判定役(`rule.ts`)と、それをコマンドとして動かす入口(`rule-judge.ts`)。意味は見ない。テストと、agy が使えるまでのつなぎ用。
+- `src/template/render.ts`: テンプレートの描画。値の埋め込みと繰り返しだけで、値は必ず HTML の特殊文字を置き換える(置き換えない書き方は使えない)。
+- `src/flow/`: 流れのページ(design.md 14 章)。`terms.ts` と `moments.ts` が場面(参加者のあいだで急に増えた語)の見つけ方、`from-db.ts` が判定結果と参加者の投稿から入力を作る処理(出どころの分け方、タグなしで拾う規則)、`build.ts` が行・レーン・交わる時間・帯グラフへの組み立て、`text.ts` が名前と本文の整形、`page.ts` がテンプレートでの描画。
+- `templates/flow/`: 流れのページのテンプレート(`page.html`、`post.html`、`style.css`)と見本(`sample-input.json` が入力、`sample.json` がそこから組み立てたデータ。投稿は作りもの)。
+- `tools/shot.mjs`: HTML を、端末の幅を指定して PNG に撮る(ヘッドレスの Chrome を使う)。見た目の確認は、これで幅 375px と 1280px を撮って送る。`--scheme dark` で暗い画面、`--anchor <id>` か `--top` と `--height` でページの一部を撮る。
 - `src/topics/`: 規則だけの話題判定(agy が使えるまでのつなぎ)。`rule-match.ts` が手がかりの語と返信・引用のつながりで選ぶ処理、`topic-report.ts` が集計。結果は保存しない(topic_posts には書かない)。
-- `src/cli/`: コンソールのコマンド。`collect.ts` が収集、`topic.ts` が話題の集計。
-- `src/config.ts`: 設定ファイルの読み込み(いま読むのは `sources`、`analyzer.bucket_minutes`、`topics` だけ)。
+- `src/cli/`: コンソールのコマンド。`collect.ts` が収集、`analyze.ts` が区間の解析、`topic.ts` が話題の集計、`profiles.ts` がプロフィールの取得、`flow.ts` が流れのページの書き出し。
+- `src/config.ts`: 設定ファイルの読み込み(いま読むのは `sources`、`analyzer` の `bucket_minutes` / `delay_minutes` / `command`、`topics`(レーンを含む)、`digests`)。`src/time.ts` が「2026-11-29 08:00」の形の時刻の読み取り。
 - `src/test/`: テスト(vitest)。`helpers/fake-relay.ts` がローカルの偽リレー。
 - [docs/nips.md](docs/nips.md): 本文を読んだ NIP と、使う部分の書き出し。
 - [docs/stage0-agy.md](docs/stage0-agy.md): 段階 0(agy の実機確認)の手順と確認用のコマンド。公式ドキュメントと設計の食い違いもここにある。
@@ -47,7 +54,12 @@ Nostr の投稿を集めて話題ごとに束ね、興味のある話題に当�
 - `npm run build`: `dist/` に出す。
 - `npm run collect -- --minutes 10`: リレーから前回の続き(初回は直近 10 分)を読み取り、`data/digest.sqlite` に保存して結果を表示する。`config.yaml` が要る。オプションは `npm run collect -- --help`。
 - `npm run collect -- --from "2026-11-29 08:00" --until "2026-11-30 16:00" --limit 500 --max-pages 100`: 指定した範囲を読み取る(前回の位置は動かさない)。
+- `npm run analyze -- --from "2026-11-29 08:00" --until "2026-11-30 16:00" --judge rule`: 保存済みの投稿を区間ごとに判定役へ渡し、検証を通った結果を確定してレシートを残す。`--judge rule` は偽の判定役。確定した区間は解析し直されないので、偽の判定役を試すときは DB の写しに対して動かす(`--db` と `--receipts` で場所を変える)。
 - `npm run topic -- --from "2026-11-29 08:00" --until "2026-11-30 16:00"`: 保存済みの投稿のうち、設定の `topics` に当たるものを規則で数えて表示する(リレーには取りに行かない)。`--list` で当たった投稿を並べる。
+- `npm run profiles -- --digest nostrasia-2026`: 設定の `digests` のまとめの参加者のプロフィール(名前、アイコン、ボットの自己申告)を、リレーから読み取って保存する(頼むのは参加者のぶんだけ。`--refresh` で取り直す)。
+- `npm run flow -- --digest nostrasia-2026 --out data/flow/day.html`: 保存済みの判定結果と参加者の投稿から、流れのページを HTML に書き出す(リレーには取りに行かない)。
+- `npm run flow -- --input data/flow/x.json --out data/flow/x.html`: 判定結果を使わず、投稿の一覧(JSON)から書き出す(リレーにも DB にも触らない)。入力の形は `templates/flow/sample-input.json`。見本を描くなら `npm run flow -- --data templates/flow/sample.json --out data/flow/sample.html`。
+- `node tools/shot.mjs data/flow/x.html data/flow/x-375.png --width 375`: HTML を PNG に撮る。幅 1280 は `--width 1280`。実際の投稿を使った確認用のファイルは `data/`(コミットしない)に置く。
 
 ## 最初の指示
 

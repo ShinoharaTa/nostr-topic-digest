@@ -20,6 +20,9 @@ const DESIGN_TABLES = [
   "usage_log",
 ];
 
+/** 設計の表に加えて、実装で足した表(bucket_posts: どの投稿をどの区間の判定に回したか)。 */
+const ALL_TABLES = [...DESIGN_TABLES, "bucket_posts"].sort();
+
 const RELAY_A = "wss://a.example";
 const RELAY_B = "wss://b.example";
 const BUCKET = 1_800_000_000; // 30 分の境界に乗る時刻
@@ -89,14 +92,14 @@ function count(table: string): number {
 }
 
 describe("スキーマ", () => {
-  it("設計の 7 章にある 15 テーブルだけができる", () => {
+  it("設計の 7 章にある 15 テーブルと、bucket_posts だけができる", () => {
     const tables = db
       .prepare(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
       )
       .pluck()
       .all();
-    expect(tables).toEqual(DESIGN_TABLES);
+    expect(tables).toEqual(ALL_TABLES);
     expect(DESIGN_TABLES).toHaveLength(15);
   });
 
@@ -105,7 +108,7 @@ describe("スキーマ", () => {
       .prepare("SELECT name FROM pragma_table_list WHERE schema = 'main' AND strict = 1")
       .pluck()
       .all() as string[];
-    expect(strict.filter((name) => !name.startsWith("sqlite_")).sort()).toEqual(DESIGN_TABLES);
+    expect(strict.filter((name) => !name.startsWith("sqlite_")).sort()).toEqual(ALL_TABLES);
     expect(() => addEvent(hex(1), { created_at: "きのう" })).toThrow(/cannot store TEXT/);
   });
 

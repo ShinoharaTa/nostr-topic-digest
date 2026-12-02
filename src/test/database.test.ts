@@ -98,6 +98,57 @@ describe("openDatabase", () => {
     db.close();
   });
 
+  it("版 4 のデータベースを開くと、話題と該当の行を残したままレーンの列が足される", () => {
+    const path = join(dir, "v4.sqlite");
+    const id = "a".repeat(64);
+    const old = openDatabase(path, MIGRATIONS.slice(0, 4));
+    old
+      .prepare(
+        `INSERT INTO events (id, pubkey, created_at, kind, content, tags, received_at)
+         VALUES (?, ?, 1, 1, '', '[]', 1)`,
+      )
+      .run(id, "b".repeat(64));
+    old
+      .prepare(
+        `INSERT INTO topics (id, version, name, description, include, exclude, created_at)
+         VALUES ('t', 1, 'T', '', '[]', '[]', 1)`,
+      )
+      .run();
+    old
+      .prepare(
+        `INSERT INTO topic_posts (topic_id, event_id, topic_version, confidence, reason)
+         VALUES ('t', ?, 1, 0.9, '語を含む')`,
+      )
+      .run(id);
+    old.close();
+
+    const db = openDatabase(path);
+    expect(schemaVersion(db)).toBe(MIGRATIONS.length);
+    expect(db.prepare("SELECT id, lanes FROM topics").all()).toEqual([{ id: "t", lanes: "[]" }]);
+    expect(db.prepare("SELECT reason, lane FROM topic_posts").all()).toEqual([
+      { reason: "語を含む", lane: null },
+    ]);
+    expect(() => db.prepare("UPDATE topics SET lanes = '壊れた JSON'").run()).toThrow(/CHECK/);
+    db.close();
+  });
+
+  it("版 5 のデータベースを開くと、プロフィールにボットの印の列が足される(既定は 0)", () => {
+    const path = join(dir, "v5.sqlite");
+    const old = openDatabase(path, MIGRATIONS.slice(0, 5));
+    old
+      .prepare(
+        "INSERT INTO profiles (pubkey, name, picture, event_created_at, fetched_at) VALUES (?, 'a', NULL, 1, 1)",
+      )
+      .run("a".repeat(64));
+    old.close();
+
+    const db = openDatabase(path);
+    expect(schemaVersion(db)).toBe(MIGRATIONS.length);
+    expect(db.prepare("SELECT name, bot FROM profiles").all()).toEqual([{ name: "a", bot: 0 }]);
+    expect(() => db.prepare("UPDATE profiles SET bot = 2").run()).toThrow(/CHECK/);
+    db.close();
+  });
+
   it("コードより新しい版のデータベースは開かない", () => {
     const path = join(dir, "c.sqlite");
     const db = openDatabase(path);

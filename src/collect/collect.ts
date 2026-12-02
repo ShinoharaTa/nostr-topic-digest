@@ -1,5 +1,6 @@
 import type { Db } from "../db/database.js";
 import { type NostrEvent, parseEvent } from "../nostr/event.js";
+import { extractLinks } from "../preprocess/links.js";
 import { type Range, recordCoverage } from "./coverage.js";
 import { RelayConnection } from "./relay-client.js";
 
@@ -67,19 +68,27 @@ function saveEvents(db: Db, relayUrl: string, events: readonly NostrEvent[], now
   const insertSeen = db.prepare(
     "INSERT OR IGNORE INTO event_relays (event_id, relay_url, seen_at) VALUES (?, ?, ?)",
   );
+  const insertLink = db.prepare(
+    "INSERT OR IGNORE INTO links (event_id, type, target) VALUES (?, ?, ?)",
+  );
   let added = 0;
   db.transaction(() => {
     for (const event of events) {
-      added += insertEvent.run(
-        event.id,
-        event.pubkey,
-        event.created_at,
-        event.kind,
-        event.content,
-        JSON.stringify(event.tags),
-        now,
-      ).changes;
+      const isNew =
+        insertEvent.run(
+          event.id,
+          event.pubkey,
+          event.created_at,
+          event.kind,
+          event.content,
+          JSON.stringify(event.tags),
+          now,
+        ).changes > 0;
       insertSeen.run(event.id, relayUrl, now);
+      if (!isNew) continue;
+      added++;
+      // 取り込み時に、返信・引用・URL・ハッシュタグのつながりも抜き出しておく。
+      for (const link of extractLinks(event)) insertLink.run(event.id, link.type, link.target);
     }
   })();
   return added;

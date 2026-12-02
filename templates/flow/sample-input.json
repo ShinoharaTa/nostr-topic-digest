@@ -1,0 +1,233 @@
+{
+  "title": "もくもく会 当日の流れ(見本)",
+  "window": {
+    "from": 1800000000,
+    "until": 1800003600
+  },
+  "time_zone": "Asia/Tokyo",
+  "row_minutes": 10,
+  "coverage": "見本のデータ(作りものの投稿)",
+  "note": "これはテンプレートの見本です。投稿も名前も作りものです。",
+  "lanes": [
+    {
+      "id": "talk",
+      "name": "発表"
+    },
+    {
+      "id": "food",
+      "name": "ごはん"
+    },
+    {
+      "id": "chat",
+      "name": "雑談",
+      "default": true
+    },
+    {
+      "id": "away",
+      "name": "会場の外から"
+    }
+  ],
+  "moments": [
+    {
+      "from": 1800000300,
+      "until": 1800000480,
+      "title": "場内の話題「スライド」",
+      "terms": [
+        "スライド"
+      ],
+      "people": 4,
+      "planned": null,
+      "together": false
+    },
+    {
+      "from": 1800001320,
+      "until": 1800002160,
+      "title": "クイズ大会",
+      "terms": [
+        "クイズ",
+        "優勝"
+      ],
+      "people": 7,
+      "planned": {
+        "at": 1800001200,
+        "title": "クイズ大会"
+      },
+      "together": true
+    }
+  ],
+  "schedule": [
+    {
+      "from": 1800000000,
+      "until": 1800001200,
+      "title": "発表 1"
+    },
+    {
+      "from": 1800001200,
+      "until": 1800002400,
+      "title": "クイズ大会"
+    },
+    {
+      "from": 1800002700,
+      "until": 1800003600,
+      "title": "片付け"
+    }
+  ],
+  "posts": [
+    {
+      "at": 1800000060,
+      "name": "ねこ",
+      "lane": "talk",
+      "content": "発表はじまった #もくもく会"
+    },
+    {
+      "at": 1800000150,
+      "name": "いぬ",
+      "lane": "away",
+      "content": "電車が遅れてる。あと 20 分で着きます",
+      "kind": "picked",
+      "why": "「電車」",
+      "marks": [
+        "電車"
+      ]
+    },
+    {
+      "at": 1800000240,
+      "name": "うさぎ",
+      "lane": "food",
+      "content": "差し入れのおにぎり置いておきます #もくもく会"
+    },
+    {
+      "at": 1800000360,
+      "name": "ねこ",
+      "lane": "talk",
+      "content": "スライドはここ https://slides.example.com/decks/mokumoku/1?page=3 です",
+      "kind": "picked",
+      "why": "場内の話題「スライド」",
+      "marks": [
+        "スライド"
+      ]
+    },
+    {
+      "at": 1800000480,
+      "name": "たぬき　　　　　　　　",
+      "lane": "chat",
+      "content": "机が足りないかも",
+      "kind": "other"
+    },
+    {
+      "at": 1800000720,
+      "name": "きつね",
+      "lane": "talk",
+      "content": "<b>太字</b> と書いても太字にはならない #もくもく会"
+    },
+    {
+      "at": 1800000840,
+      "name": "うさぎ",
+      "lane": "food",
+      "content": "おにぎり残り 3 個",
+      "kind": "picked",
+      "why": "表示中の投稿への返信"
+    },
+    {
+      "at": 1800000900,
+      "name": "りす",
+      "lane": "unknown",
+      "content": "知らないレーンの投稿は「雑談」に入る #もくもく会"
+    },
+    {
+      "at": 1800001320,
+      "name": "ねこ",
+      "lane": "chat",
+      "content": "クイズ大会はじまる！ #もくもく会"
+    },
+    {
+      "at": 1800001380,
+      "name": "いぬ",
+      "lane": "away",
+      "content": "着いた。もう始まってる",
+      "kind": "picked",
+      "why": "「着いた」",
+      "marks": [
+        "着いた"
+      ]
+    },
+    {
+      "at": 1800001440,
+      "name": "うさぎ",
+      "lane": "food",
+      "content": "クイズの景品はおにぎりです",
+      "kind": "picked",
+      "why": "場内の話題「クイズ」",
+      "marks": [
+        "クイズ"
+      ]
+    },
+    {
+      "at": 1800001620,
+      "name": "きつね",
+      "lane": "talk",
+      "content": "1 問目から難しい",
+      "kind": "picked",
+      "why": "表示中の投稿への返信"
+    },
+    {
+      "at": 1800001980,
+      "name": "たぬき",
+      "lane": "chat",
+      "content": "閲覧注意の付いた投稿は中身を出さない",
+      "warning": true
+    },
+    {
+      "at": 1800002160,
+      "name": "りす",
+      "lane": "chat",
+      "content": "優勝は いぬ さん 🎉",
+      "kind": "picked",
+      "why": "場内の話題「優勝」",
+      "marks": [
+        "優勝"
+      ]
+    },
+    {
+      "at": 1800002460,
+      "name": "いぬ",
+      "lane": "food",
+      "content": "景品のおにぎりうまい #もくもく会"
+    },
+    {
+      "at": 1800002580,
+      "name": "ねこ",
+      "lane": "talk",
+      "content": "さっきの発表の続きを聞いてる nostr:npub1example0",
+      "kind": "other"
+    },
+    {
+      "at": 1800002820,
+      "pubkey": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "lane": "chat",
+      "content": "名前が分からない人は、公開鍵の先頭を出す #もくもく会"
+    },
+    {
+      "at": 1800003000,
+      "name": "まとめくん",
+      "lane": "chat",
+      "content": "いまのタイムラインのまとめ: クイズ大会が盛り上がりました #もくもく会",
+      "bot": true
+    },
+    {
+      "at": 1800003120,
+      "name": "きつね",
+      "lane": "away",
+      "content": "先に帰ります。おつかれさまでした",
+      "kind": "picked",
+      "why": "「帰り」"
+    },
+    {
+      "at": 1800003360,
+      "name": "うさぎ",
+      "lane": "chat",
+      "content": "片付けはじめます",
+      "kind": "other"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatTime } from "../cli/collect-report.js";
-import { parseLocalTime } from "../cli/time.js";
+import { parseLocalTime } from "../time.js";
 
 describe("parseLocalTime", () => {
   it("マシンの時間帯の時刻として読む", () => {
