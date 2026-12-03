@@ -2,7 +2,11 @@ import WebSocket from "ws";
 
 /** REQ に渡すフィルタ(NIP-01)。since と until はどちらも「その時刻を含む」。 */
 export interface Filter {
-  readonly kinds: readonly number[];
+  /** イベント ID(小文字 16 進 64 桁)。指定すると、この ID のイベントだけが当たる。 */
+  readonly ids?: readonly string[];
+  readonly kinds?: readonly number[];
+  /** e タグの値(イベント ID)。指定すると、この ID を e タグで指すイベントだけが当たる。 */
+  readonly "#e"?: readonly string[];
   /** 投稿者の公開鍵。指定すると、この人たちのイベントだけが当たる。 */
   readonly authors?: readonly string[];
   readonly since?: number;

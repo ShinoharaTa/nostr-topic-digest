@@ -59,14 +59,26 @@ export interface RelayReport {
   readonly error?: string;
 }
 
-function saveEvents(db: Db, relayUrl: string, events: readonly NostrEvent[], now: number): number {
+/**
+ * 検証済みのイベントを保存し、見えたリレーとつながりも記録する。新しく入れた数を返す。
+ * すでにある ID は入れ直さない(消した投稿が戻らないように)。
+ * 見えたリレーは、取得状況を持っているリレー(relay_state にあるもの)のときだけ記録する
+ * (依頼で nevent の手がかりのリレーから取ったときに、取得状況のないリレーを増やさないため)。
+ */
+export function saveEvents(
+  db: Db,
+  relayUrl: string,
+  events: readonly NostrEvent[],
+  now: number,
+): number {
   if (events.length === 0) return 0;
   const insertEvent = db.prepare(
     `INSERT OR IGNORE INTO events (id, pubkey, created_at, kind, content, tags, received_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
   );
   const insertSeen = db.prepare(
-    "INSERT OR IGNORE INTO event_relays (event_id, relay_url, seen_at) VALUES (?, ?, ?)",
+    `INSERT OR IGNORE INTO event_relays (event_id, relay_url, seen_at)
+     SELECT ?, relay_url, ? FROM relay_state WHERE relay_url = ?`,
   );
   const insertLink = db.prepare(
     "INSERT OR IGNORE INTO links (event_id, type, target) VALUES (?, ?, ?)",
@@ -84,7 +96,7 @@ function saveEvents(db: Db, relayUrl: string, events: readonly NostrEvent[], now
           JSON.stringify(event.tags),
           now,
         ).changes > 0;
-      insertSeen.run(event.id, relayUrl, now);
+      insertSeen.run(event.id, now, relayUrl);
       if (!isNew) continue;
       added++;
       // 取り込み時に、返信・引用・URL・ハッシュタグのつながりも抜き出しておく。

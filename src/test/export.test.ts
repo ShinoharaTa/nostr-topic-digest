@@ -6,6 +6,7 @@ import type { TopicConfig } from "../config.js";
 import { type Db, openDatabase } from "../db/database.js";
 import { EXPORT_FORMAT, type ExportLine, type ExportPost, exportTopic } from "../export/export.js";
 import { preprocessRange } from "../preprocess/preprocess.js";
+import { ADDED_REASON, recordAdd, recordRemove } from "../requests/requests.js";
 
 const LEN = 1800;
 const B = 1_800_000_000; // 2027-01-15 17:00:00 JST
@@ -187,6 +188,39 @@ describe("exportTopic", () => {
       [2 * LEN, "missing"],
       [3 * LEN, "missing"],
     ]);
+  });
+
+  it("載せない投稿の依頼があったものは出さない(その人のほかの投稿がなければ、プロフィールも出さない)", () => {
+    const hidden = add(ALICE, 60, "nostrasia 消してほしい", {
+      match: { confidence: 0.9, lane: "talk" },
+    });
+    add(BOB, 120, "nostrasia のこる");
+    db.prepare(
+      `INSERT INTO profiles (pubkey, name, picture, event_created_at, fetched_at, bot)
+       VALUES (?, 'alice', NULL, 0, 0, 0), (?, 'bob', NULL, 0, 0, 0)`,
+    ).run(ALICE, BOB);
+    recordRemove(db, { id: hidden, deletionFound: false, now: 0 });
+
+    const lines = run();
+    expect(posts(lines).map((post) => post.content)).toEqual(["nostrasia のこる"]);
+    expect(lines.filter((line) => line.type === "profile").map((line) => line.pubkey)).toEqual([
+      BOB,
+    ]);
+  });
+
+  it("追加の依頼があったものは、判定より優先して「依頼で追加」として出す(判定のレーンは残す)", () => {
+    const judged = add(ALICE, 60, "LT よかった", { match: { confidence: 0.3, lane: "talk" } });
+    const plain = add(BOB, 120, "ただの投稿");
+    const other = add(BOB, 180, "べつの話題に足したもの");
+    recordAdd(db, { id: judged, topic: "nostrasia", now: 0 });
+    recordAdd(db, { id: plain, topic: "nostrasia", now: 0 });
+    recordAdd(db, { id: other, topic: "other", now: 0 });
+
+    const [first, second, third] = posts(run());
+    const added = { confidence: 1, reason: ADDED_REASON, topic_version: 1 };
+    expect(first?.match).toEqual({ ...added, lane: "talk" });
+    expect(second?.match).toEqual({ ...added, lane: null });
+    expect(third?.match).toBeNull();
   });
 
   it("どの行も schemas/export-v1.json に合う", () => {

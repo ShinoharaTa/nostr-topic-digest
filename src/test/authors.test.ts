@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type Db, openDatabase } from "../db/database.js";
+import { recordAdd, recordRemove } from "../requests/requests.js";
 import { topicAuthors } from "../topics/authors.js";
 
 const B = 1_800_000_000;
@@ -62,5 +63,15 @@ describe("topicAuthors", () => {
       person(5),
     );
     expect(topicAuthors(db, "nostrasia", { from: B, until: B + 60 }, 0.5)).toEqual([person(6)]);
+  });
+
+  it("追加の依頼があった投稿の人は入れ、載せない投稿の依頼があった投稿だけの人は入れない", () => {
+    const added = add(person(1), 10, null);
+    add(person(2), 10, "other");
+    recordAdd(db, { id: id(2), topic: "other", now: 0 });
+    const hidden = add(person(3), 10, "nostrasia");
+    recordAdd(db, { id: added, topic: "nostrasia", now: 0 });
+    recordRemove(db, { id: hidden, deletionFound: false, now: 0 });
+    expect(topicAuthors(db, "nostrasia", { from: B, until: B + 60 }, 0.5)).toEqual([person(1)]);
   });
 });

@@ -9,11 +9,13 @@
  * - header: 書き出しの版、期間、書き出した範囲、話題の定義(版つき)。最初の 1 行。
  * - coverage: リレーごと・区間ごとの取得状況。
  * - profile: 書き出した投稿の投稿者のプロフィール(持っている人だけ)。
- * - post: kind 1 の投稿(消したものと除外リストの人のものは入れない)。
+ * - post: kind 1 の投稿(消したもの、除外リストの人のもの、載せない投稿の依頼があったものは入れない)。
+ *   追加の依頼があった投稿は、話題に当たったもの(確からしさ 1、理由「依頼で追加」)として出す。
  */
 import { bucketsOverlapping, type Range, readCoverage } from "../collect/coverage.js";
 import type { TopicConfig } from "../config.js";
 import type { Db } from "../db/database.js";
+import { ADDED_REASON } from "../requests/requests.js";
 import { laneByTerms, matchedTerms } from "../topics/rule-match.js";
 
 export const EXPORT_FORMAT = "nostr-topic-digest/export";
@@ -76,7 +78,7 @@ export interface ExportPost {
   readonly root: readonly string[];
   readonly quote: readonly string[];
   readonly hashtags: readonly string[];
-  /** 話題の判定(topic_posts)。判定していないか、当たらなかったときは null。 */
+  /** 話題の判定(topic_posts か、追加の依頼)。判定していないか、当たらなかったときは null。 */
   readonly match: {
     readonly confidence: number;
     readonly lane: string | null;
@@ -158,8 +160,10 @@ export function* exportTopic(options: ExportOptions): Generator<ExportLine> {
     }
   }
 
+  // 載せない投稿の依頼(post_requests の remove)があるものも出さない。
   const where = `e.kind = 1 AND e.deleted_at IS NULL AND e.created_at >= ? AND e.created_at < ?
-    AND NOT EXISTS (SELECT 1 FROM ignore i WHERE i.pubkey = e.pubkey)`;
+    AND NOT EXISTS (SELECT 1 FROM ignore i WHERE i.pubkey = e.pubkey)
+    AND NOT EXISTS (SELECT 1 FROM post_requests r WHERE r.event_id = e.id AND r.action = 'remove')`;
 
   for (const row of db
     .prepare(
@@ -220,6 +224,24 @@ export function* exportTopic(options: ExportOptions): Generator<ExportLine> {
       }[]
     ).map((row) => [row.event_id, row]),
   );
+  // 追加の依頼(post_requests の add)は、判定より優先する。レーンは判定にあればそれを使い、
+  // なければ null(流れの抽出が、レーンの手がかりの語か既定のレーンに入れる)。
+  for (const eventId of db
+    .prepare(
+      `SELECT r.event_id FROM post_requests r
+       JOIN events e ON e.id = r.event_id
+       WHERE r.action = 'add' AND r.topic_id = ? AND ${where}`,
+    )
+    .pluck()
+    .all(topic.id, range.from, range.until) as string[]) {
+    matches.set(eventId, {
+      event_id: eventId,
+      confidence: 1,
+      lane: matches.get(eventId)?.lane ?? null,
+      reason: ADDED_REASON,
+      topic_version: options.topicVersion,
+    });
+  }
 
   for (const row of db
     .prepare(
