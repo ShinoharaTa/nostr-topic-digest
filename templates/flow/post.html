@@ -1,7 +1,0 @@
-<article class="post" data-lane="{{lane}}" data-kind="{{kind}}"{{#has_images}} data-img{{/has_images}}{{#bot}} data-bot{{/bot}} style="--c: {{color}}; --cd: {{color_dark}}; order: {{order}}">
-<div class="av" aria-hidden="true"><span>{{initial}}</span>{{#has_avatar}}<img src="{{avatar}}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">{{/has_avatar}}</div>
-<div class="pb">
-<div class="meta"><span class="name">{{name}}</span>{{#bot}}<span class="badge">bot</span>{{/bot}}<time>{{time}}</time><span class="chip">{{lane_name}}</span></div>
-{{#has_why}}<p class="why">{{why}}</p>{{/has_why}}{{#warning}}<p class="cw">閲覧注意の投稿</p>{{/warning}}{{#has_text}}<div class="body">{{#parts}}{{#link}}<span class="link">{{link}}</span>{{/link}}{{#mark}}<mark>{{mark}}</mark>{{/mark}}{{text}}{{/parts}}</div>{{/has_text}}{{#has_images}}<div class="imgs">{{#images}}<a href="{{url}}" target="_blank" rel="noopener noreferrer"><img src="{{url}}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>{{/images}}</div>{{/has_images}}
-</div>
-</article>

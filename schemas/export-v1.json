@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "話題の書き出し(版 1)の 1 行",
+  "description": "npm run export が書き出す JSON Lines の 1 行。最初の行が header で、そのあとに coverage、profile、post が続く。",
+  "oneOf": [
+    { "$ref": "#/$defs/header" },
+    { "$ref": "#/$defs/coverage" },
+    { "$ref": "#/$defs/profile" },
+    { "$ref": "#/$defs/post" }
+  ],
+  "$defs": {
+    "time": { "type": "integer", "minimum": 0 },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "until"],
+      "properties": {
+        "from": { "$ref": "#/$defs/time" },
+        "until": { "$ref": "#/$defs/time" }
+      }
+    },
+    "hex64": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "terms": { "type": "array", "items": { "type": "string" } },
+    "ids": { "type": "array", "items": { "$ref": "#/$defs/hex64" } },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "format",
+        "version",
+        "exported_at",
+        "window",
+        "range",
+        "bucket_seconds",
+        "topic"
+      ],
+      "properties": {
+        "type": { "const": "header" },
+        "format": { "const": "nostr-topic-digest/export" },
+        "version": { "const": 1 },
+        "exported_at": { "$ref": "#/$defs/time" },
+        "window": { "$ref": "#/$defs/range" },
+        "range": { "$ref": "#/$defs/range" },
+        "bucket_seconds": { "type": "integer", "minimum": 60 },
+        "topic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version", "name", "description", "include", "exclude", "lanes"],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "version": { "type": "integer", "minimum": 1 },
+            "name": { "type": "string" },
+            "description": { "type": "string" },
+            "include": { "$ref": "#/$defs/terms" },
+            "exclude": { "$ref": "#/$defs/terms" },
+            "lanes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "name", "description", "default", "include"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "name": { "type": "string" },
+                  "description": { "type": "string" },
+                  "default": { "type": "boolean" },
+                  "include": { "$ref": "#/$defs/terms" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "relay", "bucket_start", "status"],
+      "properties": {
+        "type": { "const": "coverage" },
+        "relay": { "type": "string" },
+        "bucket_start": { "$ref": "#/$defs/time" },
+        "status": { "enum": ["complete", "partial", "missing"] }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "pubkey", "name", "picture", "bot"],
+      "properties": {
+        "type": { "const": "profile" },
+        "pubkey": { "$ref": "#/$defs/hex64" },
+        "name": { "type": ["string", "null"] },
+        "picture": { "type": ["string", "null"] },
+        "bot": { "type": "boolean" }
+      }
+    },
+    "post": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id",
+        "pubkey",
+        "created_at",
+        "content",
+        "warning",
+        "reply",
+        "root",
+        "quote",
+        "hashtags",
+        "match",
+        "terms",
+        "lane_term"
+      ],
+      "properties": {
+        "type": { "const": "post" },
+        "id": { "$ref": "#/$defs/hex64" },
+        "pubkey": { "$ref": "#/$defs/hex64" },
+        "created_at": { "$ref": "#/$defs/time" },
+        "content": { "type": "string" },
+        "warning": { "type": "boolean" },
+        "reply": { "$ref": "#/$defs/ids" },
+        "root": { "$ref": "#/$defs/ids" },
+        "quote": { "$ref": "#/$defs/ids" },
+        "hashtags": { "$ref": "#/$defs/terms" },
+        "match": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["confidence", "lane", "reason", "topic_version"],
+              "properties": {
+                "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+                "lane": { "type": ["string", "null"] },
+                "reason": { "type": "string" },
+                "topic_version": { "type": "integer", "minimum": 1 }
+              }
+            }
+          ]
+        },
+        "terms": { "$ref": "#/$defs/terms" },
+        "lane_term": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["lane", "term"],
+              "properties": {
+                "lane": { "$ref": "#/$defs/id" },
+                "term": { "type": "string" }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

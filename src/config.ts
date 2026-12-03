@@ -46,13 +46,6 @@ export interface DigestConfig {
   readonly window: DigestWindow;
   /** 載せる投稿の確からしさの下限。 */
   readonly minConfidence: number;
-  /** タイムテーブル(design.md 14.4 節)。時刻は unix 秒。 */
-  readonly timetable: readonly {
-    readonly from: number;
-    readonly until: number;
-    readonly title: string;
-    readonly together: boolean;
-  }[];
   readonly visibility: "private" | "unlisted" | "public";
 }
 
@@ -267,37 +260,6 @@ function parseDigests(raw: unknown, topics: readonly TopicConfig[]): DigestConfi
       throw new ConfigError(`${where}.min_confidence は 0 以上 1 以下の数にする`);
     }
 
-    const timetable: DigestConfig["timetable"][number][] = [];
-    if (digest.timetable !== undefined && digest.timetable !== null) {
-      if (!Array.isArray(digest.timetable)) {
-        throw new ConfigError(`${where}.timetable は企画の並びで書く`);
-      }
-      if (window.kind !== "absolute") {
-        throw new ConfigError(
-          `${where}.timetable は、window に始まりと終わりを書いたときだけ使える`,
-        );
-      }
-      for (const [n, entry] of digest.timetable.entries()) {
-        const at = `${where}.timetable の ${n + 1} 個目`;
-        if (!isRecord(entry)) throw new ConfigError(`${at} は項目の集まりで書く`);
-        if (typeof entry.title !== "string" || entry.title.trim() === "") {
-          throw new ConfigError(`${at} の title に企画の題を書く`);
-        }
-        const from = parseTimeIn(`${at} の at`, entry.at, window.from);
-        const until = parseTimeIn(`${at} の until`, entry.until, from);
-        if (until <= from) throw new ConfigError(`${at} の until は at より後にする`);
-        if (entry.together !== undefined && typeof entry.together !== "boolean") {
-          throw new ConfigError(`${at} の together は true か false で書く`);
-        }
-        timetable.push({
-          from,
-          until,
-          title: entry.title.trim(),
-          together: entry.together === true,
-        });
-      }
-    }
-
     const visibility = digest.visibility ?? "private";
     if (visibility !== "private" && visibility !== "unlisted" && visibility !== "public") {
       throw new ConfigError(`${where}.visibility は private / unlisted / public のどれかにする`);
@@ -310,7 +272,6 @@ function parseDigests(raw: unknown, topics: readonly TopicConfig[]): DigestConfi
       template,
       window,
       minConfidence,
-      timetable,
       visibility,
     });
   }

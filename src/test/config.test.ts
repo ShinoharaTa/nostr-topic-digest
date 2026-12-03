@@ -51,18 +51,9 @@ describe("parseConfig", () => {
     ]);
   });
 
-  it("config.example.yaml のまとめを読む(相対の期間と、流れのページ)", () => {
+  it("config.example.yaml のまとめを読む", () => {
     const text = readFileSync(new URL("../../config.example.yaml", import.meta.url), "utf8");
-    const digests = parseConfig(text).digests;
-    expect(digests.map((digest) => [digest.slug, digest.template, digest.window.kind])).toEqual([
-      ["example-weekly", "plain", "relative"],
-      ["example-flow", "flow", "absolute"],
-    ]);
-    expect(digests[1]?.timetable.map((entry) => [entry.title, entry.together])).toEqual([
-      ["全員が同じ場にいる企画", true],
-      ["並行して進む企画", false],
-    ]);
-    expect(digests.slice(0, 1)).toEqual([
+    expect(parseConfig(text).digests).toEqual([
       {
         slug: "example-weekly",
         title: "まとめの題",
@@ -70,13 +61,21 @@ describe("parseConfig", () => {
         template: "plain",
         window: { kind: "relative", text: "7d" },
         minConfidence: 0.5,
-        timetable: [],
         visibility: "private",
       },
     ]);
   });
 
-  it("話題のレーンと、流れのページのまとめ(期間、タイムテーブル)を読む", () => {
+  it("リポジトリの events/nostrasia-2026.yaml を読める(流れのページの定義は nostr-flow-extract にある)", () => {
+    const text = readFileSync(new URL("../../events/nostrasia-2026.yaml", import.meta.url), "utf8");
+    const config = parseConfig(text);
+    expect(config.topics.map((topic) => [topic.id, topic.lanes.length])).toEqual([
+      ["nostrasia", 5],
+    ]);
+    expect(config.digests).toEqual([]);
+  });
+
+  it("話題のレーンと、期間を決めたまとめを読む(タイムテーブルは読まない)", () => {
     const config = parseConfig(`
 sources:
   a:
@@ -97,7 +96,6 @@ digests:
     min_confidence: 0.6
     timetable:
       - { at: "15:00", until: "15:20", title: じゃんけん zap タイム 1, together: true }
-      - { at: "2026-11-29 13:30", until: "13:45", title: メインセッション 3 }
 `);
     expect(config.topics[0]?.lanes).toEqual([
       {
@@ -118,49 +116,8 @@ digests:
       template: "flow",
       window: { kind: "absolute", from: at("2026-11-29 12:00"), until: at("2026-11-30 00:00") },
       minConfidence: 0.6,
-      timetable: [
-        {
-          from: at("2026-11-29 15:00"),
-          until: at("2026-11-29 15:20"),
-          title: "じゃんけん zap タイム 1",
-          together: true,
-        },
-        {
-          from: at("2026-11-29 13:30"),
-          until: at("2026-11-29 13:45"),
-          title: "メインセッション 3",
-          together: false,
-        },
-      ],
       visibility: "private",
     });
-  });
-
-  it("時刻だけのタイムテーブルは、期間の始まり以降で最初に来るその時刻になる(日をまたぐ)", () => {
-    const config = parseConfig(`
-sources:
-  a:
-    relays: [wss://a.example]
-topics:
-  - { id: x, name: X }
-digests:
-  - slug: night
-    title: 夜
-    topics: [x]
-    template: flow
-    window: { from: "2026-11-29 20:00", until: "2026-11-30 04:00" }
-    timetable:
-      - { at: "01:00", until: "01:30", title: 深夜の部 }
-`);
-    const at = (text: string) => parseLocalTime(text) as number;
-    expect(config.digests[0]?.timetable).toEqual([
-      {
-        from: at("2026-11-30 01:00"),
-        until: at("2026-11-30 01:30"),
-        title: "深夜の部",
-        together: false,
-      },
-    ]);
   });
 
   it("話題の手がかりの語を読む。topics がなければ空", () => {
@@ -238,11 +195,6 @@ digests:
       "期間の終わりが始まりより前",
       "sources:\n  a:\n    relays: [wss://a.example]\ntopics:\n  - {id: x, name: a}\ndigests:\n  - {slug: d, title: t, topics: [x], window: {from: '2026-11-30 00:00', until: '2026-11-29 00:00'}}\n",
       /until は from より後/,
-    ],
-    [
-      "相対の期間にタイムテーブル",
-      "sources:\n  a:\n    relays: [wss://a.example]\ntopics:\n  - {id: x, name: a}\ndigests:\n  - {slug: d, title: t, topics: [x], window: 7d, timetable: [{at: '15:00', until: '15:20', title: z}]}\n",
-      /始まりと終わりを書いたときだけ/,
     ],
     [
       "確からしさの下限が範囲の外",
