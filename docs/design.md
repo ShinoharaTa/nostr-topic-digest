@@ -559,7 +559,7 @@ flows:
 - 公開範囲の「自分だけ」は、Cloudflare Access ではなく、Pages の前段の処理(`functions/_middleware.ts`)で許可した IP アドレスの端末にだけ返す形にした。手元のプレビューと同じ考え方で、Access の設定(Zero Trust)を増やさずに済むため。許可の一覧は Pages の秘密の値 `ALLOWED_IPS` に入れ、git には入れない。値がなければ誰にも返さない(プレビュー用の置き場所には値を入れていないので、そちらは誰にも返さない)。
 - 置く手順(14.12 節で分けたあと): このリポジトリで `npm run export`(話題の書き出し) → nostr-flow-extract で `npm run extract -- --publish`(流れの入力) → nostr-flow-page で `npm run page`、`npm run site`、`npx wrangler pages deploy data/site --project-name nostr-topic-digest --branch main`。分ける前は、このリポジトリの `npm run flow -- --digest <slug> --publish` で書き出していた。
 - 削除依頼が届いたら、書き出し直して置き直す(Pages は書き出した時点の写し)。
-- 置いた先: リポジトリ https://github.com/ShinoharaTa/nostr-topic-digest(非公開)、Pages のプロジェクト `nostr-topic-digest`(https://nostr-topic-digest.pages.dev/。本番のブランチは main)。2026-12-02 に置き、許可したアドレスからは 200、許可の一覧のないプレビュー用の置き場所(`deny-check`)では 403 になることを確かめた。
+- 置いた先: リポジトリ https://github.com/ShinoharaTa/nostr-topic-digest(作ったときは非公開。2026-12-03 に公開にした。14.12 節)、Pages のプロジェクト `nostr-topic-digest`(https://nostr-topic-digest.pages.dev/。本番のブランチは main)。2026-12-02 に置き、許可したアドレスからは 200、許可の一覧のないプレビュー用の置き場所(`deny-check`)では 403 になることを確かめた。
 
 ### 14.10 やらないこと
 
@@ -573,7 +573,7 @@ flows:
 
 本人の依頼(「コマンドで実行できる流れの抽出部分と、そこから HTML にする部分を分離して分類のコアと分けたい。それぞれ別のリポジトリのほうが嬉しい」)で、案を Issue #1 に書き、「進める」と返事をもらって分けた。
 
-| リポジトリ(どれも非公開) | 役目 |
+| リポジトリ(どれも公開) | 役目 |
 | --- | --- |
 | nostr-topic-digest(このリポジトリ) | 分類のコア。収集、保存、つながりの抜き出し、削除の反映、区間の判定、話題とレーンの定義、プロフィール。話題の書き出し(`npm run export`) |
 | nostr-flow-extract | 書き出しとイベントの定義(題、期間、確からしさの下限、予定)から、参加者、場面、出どころを決めて、流れの入力(JSON)を出す |
@@ -587,6 +587,7 @@ flows:
 - `npm run profiles` は、まとめ(`--digest`)ではなく、話題と期間(`--topic --from --until`、前後 1 日を含む)で人を決めるようにした。
 - 確かめたこと: Nostrasia 2026 の判定済みの写し(2026-11-28 12:00〜11-30 12:00)で、分ける前の `npm run flow` と、分けたあとの `export` → `extract` → `page` の出力を比べた。流れの入力は版の項目(`version: 1`)のほかは同じで、HTML は公開用・手元用とも 1 バイトも違わなかった(公開用は Pages に置いてあるものとも同じ)。見本(`sample-input.json` と `sample.json`)から書き出した HTML も同じだった。
 - Cloudflare Pages のプロジェクト(`nostr-topic-digest`)は名前を変えず、これからは nostr-flow-page から置く。分けたあとはまだ置き直していない。
+- 2026-12-03 に本人の依頼(「完了させて公開して」)で、3 つのリポジトリを公開にした(分けたときは非公開)。公開の前に、3 つの履歴のすべての差分を、秘密(鍵、トークン、許可する IP アドレスの一覧)、データ(`data/`、`config.yaml`、`.env`、SQLite)、手元のパスとホスト名、実在の人の公開鍵について調べ、どれも入っていないことを確かめた。入っている IP アドレスは、例とテストに使ったプライベートの範囲(10.0.0.0/8、100.64.0.0/10)と文書用の範囲(203.0.113.0/24)だけ。Pages に置いたページは、公開にしたあとも許可した IP アドレスの端末にだけ返す(許可の一覧は Pages の秘密の値にあり、リポジトリには入っていない)。
 
 ## 参考にした資料
 
