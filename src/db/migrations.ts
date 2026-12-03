@@ -248,4 +248,26 @@ const V6 = `
 ALTER TABLE profiles ADD COLUMN bot INTEGER NOT NULL DEFAULT 0 CHECK (bot IN (0, 1));
 `;
 
-export const MIGRATIONS: readonly string[] = [V1, V2, V3, V4, V5, V6];
+/**
+ * 版 7: 削除・追加の依頼(design.md 10 章)。依頼を受けた人が nevent か note で投稿を指して記録する。
+ * remove は、どの話題の書き出しにも出さない(topic_id は '')。add は、その話題に当たった投稿として書き出す。
+ * 同じ投稿への依頼は、あとのものが勝つ(remove を記録したら add を消し、add を記録したら remove を消す)。
+ * deletion_found は、remove のときに作者の削除依頼(kind 5)が見つかったか。
+ * 投稿を手元に持っていなくても記録できるよう、events への外部キーは付けない。
+ * 手元にだけ持つ(リポジトリは公開なので、載せない投稿の一覧を git に入れない)。
+ */
+const V7 = `
+CREATE TABLE post_requests (
+  event_id       TEXT NOT NULL CHECK (${HEX64("event_id")}),
+  action         TEXT NOT NULL CHECK (action IN ('remove', 'add')),
+  topic_id       TEXT NOT NULL DEFAULT '',
+  deletion_found INTEGER NOT NULL DEFAULT 0 CHECK (deletion_found IN (0, 1)),
+  note           TEXT,
+  requested_at   INTEGER NOT NULL,
+  PRIMARY KEY (event_id, action, topic_id),
+  CHECK ((action = 'remove') = (topic_id = '')),
+  CHECK (action = 'remove' OR deletion_found = 0)
+) STRICT, WITHOUT ROWID;
+`;
+
+export const MIGRATIONS: readonly string[] = [V1, V2, V3, V4, V5, V6, V7];

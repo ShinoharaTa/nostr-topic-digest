@@ -24,7 +24,7 @@ export function signEvent(
 }
 
 /**
- * ローカルで動く偽のリレー。持っているイベントを、REQ のフィルタ(kinds / since / until / limit)に
+ * ローカルで動く偽のリレー。持っているイベントを、REQ のフィルタ(ids / kinds / #e / authors / since / until / limit)に
  * 沿って新しい順に返し、EOSE を送る。受け取ったメッセージはすべて messages に残す。
  */
 export class FakeRelay {
@@ -83,7 +83,10 @@ export class FakeRelay {
     const matched = this.events
       .filter(
         (e) =>
-          filter.kinds.includes(e.kind) &&
+          (filter.ids === undefined || filter.ids.includes(e.id)) &&
+          (filter.kinds === undefined || filter.kinds.includes(e.kind)) &&
+          (filter["#e"] === undefined ||
+            e.tags.some((tag) => tag[0] === "e" && filter["#e"]?.includes(tag[1] ?? ""))) &&
           (filter.authors === undefined || filter.authors.includes(e.pubkey)) &&
           (filter.since === undefined || e.created_at >= filter.since) &&
           (filter.until === undefined || e.created_at <= filter.until),
